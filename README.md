@@ -4,15 +4,15 @@ Self-contained JavaScript intelligence for Minecraft Education / Bedrock. No ext
 
 This is rule-based game intelligence, not a trained language model. It understands patterns implemented in its vocabulary; add phrases and intent rules to broaden its understanding.
 
-## API compatibility and normal chat
+## API compatibility
 
-Release 1.0.6 requests `@minecraft/server` `1.14.0-beta`. The stable `1.14.0` dependency does not expose the pre-release chat-send event; the beta-track dependency is required for the chat listener.
+Release 1.0.7 restores the stable `@minecraft/server` `1.14.0` dependency. The previous `1.14.0-beta` dependency could prevent the pack from loading in worlds where Beta APIs are not enabled or supported. This release uses the stable dependency so the behavior pack can start again in the Education environment that accepts 1.14.0.
 
-Open chat, type normally, and send your message. No prefix or `/scriptevent` is intended for everyday conversation. The script tries `world.afterEvents.chatSend` first, then `world.beforeEvents.chatSend`. If only the before-event exists, conversation processing is deferred with `system.run` so world actions do not run inside the read-only callback.
+## Talk normally in chat
 
-The chat event is still a pre-release API. Education runtimes may expose a different API surface from retail Bedrock. On startup, check the Content Log for `NORMAL CHAT LISTENER ACTIVE`. If it instead reports `NORMAL CHAT LISTENER NOT AVAILABLE`, the runtime has not exposed the event and ordinary chat cannot be intercepted by this pack on that build. No runtime test has yet confirmed the event in Education 26.33.
+The chat router checks for `world.afterEvents.chatSend` and then `world.beforeEvents.chatSend` at runtime. These chat-send events are pre-release APIs and are not part of the stable 1.14.0 surface. Therefore, ordinary chat listening is **not guaranteed** in this stable-only build. If the Education runtime exposes either event anyway, Living World will use it; otherwise the Content Log reports that the chat listener is unavailable.
 
-Diagnostic fallback only:
+A script-event diagnostic fallback remains available:
 
 ```text
 /scriptevent livingworld:chat YOUR_USERNAME|hello, Living World

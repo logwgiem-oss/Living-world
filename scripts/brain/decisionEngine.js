@@ -1,0 +1,2 @@
+import {getWorldState} from "../memory/worldMemory.js";
+export function decide(i,p){if(i.type==="action")return{kind:"action",action:i.action};if(["greeting","thanks","goodbye","help","question","address"].includes(i.type))return{kind:"reply",key:i.type};if(p.trust<15)return{kind:"reply",key:"wary"};if(getWorldState().mood==="tense")return{kind:"reply",key:"tense"};return{kind:"reply",key:"conversation"};}

@@ -1,0 +1,2 @@
+import {world,system} from "@minecraft/server";import {handleConversation} from "../brain/conversationEngine.js";import {routeCommand} from "../commands/commandRouter.js";
+export function registerChat(){world.beforeEvents.chatSend.subscribe(e=>{const p=e.sender,m=e.message.trim();if(m.startsWith("!world")){e.cancel=true;system.run(()=>routeCommand(p,m));return;}system.run(()=>handleConversation(p,m));});}

@@ -56,26 +56,36 @@ export function registerChat(){
   Logger.info("Chat API probe: beforeEvents.chatSend="+beforeAvailable
     +", afterEvents.chatSend="+afterAvailable);
 
-  // Prefer beforeEvents when available in the Education runtime.
   if(beforeAvailable){
     try{
       world.beforeEvents.chatSend.subscribe(ev=>{
         const sender=ev.sender;
         const message=ev.message;
-        system.run(()=>handle(sender,message));
+        Logger.info("CHAT EVENT FIRED (beforeEvents.chatSend): "+message);
+        system.run(()=>{
+          try{
+            sender.sendMessage("§8[Living World diagnostic] §7I received your chat message.");
+            handle(sender,message);
+          }catch(err){
+            Logger.error("Scheduled chat processing failed",err);
+            try{sender.sendMessage("§c[Living World diagnostic] Chat processing failed. Check Content Log.");}catch{}
+          }
+        });
       });
-      Logger.info("NORMAL CHAT LISTENER ACTIVE (world.beforeEvents.chatSend).");
+      Logger.info("NORMAL CHAT LISTENER SUBSCRIBED (world.beforeEvents.chatSend).");
       listening=true;
     }catch(err){
       Logger.warn("Before-chat listener registration failed: "+String(err));
     }
   }
 
-  // Use afterEvents only if the before-event is absent or failed to register.
   if(!listening&&afterAvailable){
     try{
-      world.afterEvents.chatSend.subscribe(ev=>handle(ev.sender,ev.message));
-      Logger.info("NORMAL CHAT LISTENER ACTIVE (world.afterEvents.chatSend).");
+      world.afterEvents.chatSend.subscribe(ev=>{
+        Logger.info("CHAT EVENT FIRED (afterEvents.chatSend): "+ev.message);
+        handle(ev.sender,ev.message);
+      });
+      Logger.info("NORMAL CHAT LISTENER SUBSCRIBED (world.afterEvents.chatSend).");
       listening=true;
     }catch(err){
       Logger.warn("After-chat listener registration failed: "+String(err));
@@ -83,7 +93,7 @@ export function registerChat(){
   }
 
   if(!listening){
-    Logger.error("NORMAL CHAT LISTENER NOT AVAILABLE: neither chatSend listener could be registered. Check the Chat API probe above in the Content Log.");
+    Logger.error("NORMAL CHAT LISTENER NOT AVAILABLE: neither chatSend listener could be registered.");
   }
   registerScriptEventBridge();
   return listening;

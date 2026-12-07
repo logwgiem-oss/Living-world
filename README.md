@@ -4,6 +4,10 @@ Self-contained JavaScript intelligence for Minecraft Bedrock 1.21.130. No extern
 
 This is rule-based game intelligence, not a trained language model. It understands patterns implemented in its vocabulary; add phrases and intent rules to broaden its understanding.
 
+## Important: enable chat support
+
+The Minecraft chat-send Script API event is marked pre-release in the API documentation. In the world settings, enable the **Beta APIs** experiment, then deactivate and reactivate the behavior pack or reload the world. Without a chat event, the join greeting can still appear while ordinary chat messages receive no response. Check the Content Log for a clear `CHAT IS NOT AVAILABLE` warning. Depending on the API build, the pack may use the after-chat event fallback; in that mode `!world` commands can remain visible in chat.
+
 ## Player awareness
 
 The pack stores each player profile under their Bedrock player ID and refreshes the username. It records block placements, block breaking, item use and entity hits. Periodic observations record the player name, dimension, approximate coordinates, health, movement and sneaking state. Use `!world who`, `!world observe` and `!world activity` to inspect these systems.

@@ -1,0 +1,6 @@
+import {world} from "@minecraft/server";import {CONFIG} from "../config.js";import {clamp,clean,parseJSON} from "../core/utils.js";import {Logger} from "../core/logger.js";
+export function createProfile(p){const t=Date.now();return{id:p.id,name:p.name,createdAt:t,lastSeen:t,lastInteraction:t,trust:CONFIG.startingTrust,mood:"curious",memories:[],facts:[],promises:[],topics:[],interactionCount:0,welcomed:false};}
+export function loadProfile(p){try{const raw=world.getDynamicProperty(CONFIG.profilePrefix+p.id);if(typeof raw==="string"){const x=parseJSON(raw);if(x&&x.id===p.id){x.memories??=[];x.facts??=[];x.promises??=[];x.topics??=[];return x;}}}catch(e){Logger.error("Profile load failed",e);}return createProfile(p);}
+export function saveProfile(p,x){x.name=p.name;x.lastSeen=Date.now();x.trust=clamp(x.trust,0,100);x.memories=(x.memories??[]).slice(-CONFIG.memoryLimit);try{world.setDynamicProperty(CONFIG.profilePrefix+p.id,JSON.stringify(x));}catch(e){Logger.error("Profile save failed",e);}}
+export function remember(p,x,text,kind="event",importance=1){const value=clean(text,220);if(!value)return;x.memories.push({text:value,kind,importance:clamp(importance,1,5),at:Date.now()});saveProfile(p,x);}
+export function addFact(p,x,text){const v=clean(text,160);if(!v||x.facts.includes(v))return;x.facts.push(v);remember(p,x,"Learned: "+v,"fact",3);}

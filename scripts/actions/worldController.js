@@ -1,0 +1,2 @@
+import {judge} from "../rules/judgement.js";import {execute} from "./actionRegistry.js";import {adjustTrust} from "../relationships/relationships.js";
+export function requestAction(p,profile,a){const v=judge(a,profile);if(!v.allowed){adjustTrust(p,profile,-1,"refused request");return{ok:false,message:v.reason};}const r=execute(a,p);if(r.ok)adjustTrust(p,profile,1,"cooperation");return r;}

@@ -4,8 +4,8 @@ import {routeCommand} from "../commands/commandRouter.js";
 import {Logger} from "../core/logger.js";
 
 function handle(p,m){
-  if(!p||!m)return;
-  const message=String(m).trim();
+  if(!p||typeof m!=="string")return;
+  const message=m.trim();
   if(!message)return;
   try{
     if(message.startsWith("!world")){
@@ -41,53 +41,49 @@ function registerScriptEventBridge(){
         routeCommand(player,cmd.startsWith("!world")?cmd:"!world "+cmd);
       }else handle(player,message);
     });
-    Logger.info("Script-event fallback registered.");
-    return true;
+    Logger.info("Script-event diagnostic fallback registered.");
   }catch(err){
     Logger.warn("Script-event fallback unavailable: "+String(err));
-    return false;
   }
 }
 
 export function registerChat(){
   let listening=false;
 
-  // Prefer the after-event: it runs after the message is sent and permits
-  // normal world-changing script operations inside the callback.
+  // Chat-send is a pre-release API. The manifest requests 1.14.0-beta
+  // so Education can expose the chat event where that beta surface exists.
   try{
-    const signal=world.afterEvents?.chatSend;
-    if(signal&&typeof signal.subscribe==="function"){
-      signal.subscribe(ev=>handle(ev.sender,ev.message));
-      Logger.info("Ordinary chat listener registered (world.afterEvents.chatSend).");
+    const after=world.afterEvents?.chatSend;
+    if(after&&typeof after.subscribe==="function"){
+      after.subscribe(ev=>handle(ev.sender,ev.message));
+      Logger.info("NORMAL CHAT LISTENER ACTIVE (world.afterEvents.chatSend).");
       listening=true;
     }
   }catch(err){
-    Logger.warn("After-chat listener unavailable: "+String(err));
+    Logger.warn("After-chat listener registration failed: "+String(err));
   }
 
-  // Some experimental runtimes expose only the before-event. Defer all
-  // gameplay work to the next tick because before-event callbacks are read-only.
   if(!listening){
     try{
-      const signal=world.beforeEvents?.chatSend;
-      if(signal&&typeof signal.subscribe==="function"){
-        signal.subscribe(ev=>{
+      const before=world.beforeEvents?.chatSend;
+      if(before&&typeof before.subscribe==="function"){
+        before.subscribe(ev=>{
           const sender=ev.sender;
           const message=ev.message;
+          // Before-events are read-only; run conversation logic on the next tick.
           system.run(()=>handle(sender,message));
         });
-        Logger.info("Ordinary chat listener registered (world.beforeEvents.chatSend).");
+        Logger.info("NORMAL CHAT LISTENER ACTIVE (world.beforeEvents.chatSend).");
         listening=true;
       }
     }catch(err){
-      Logger.warn("Before-chat listener unavailable: "+String(err));
+      Logger.warn("Before-chat listener registration failed: "+String(err));
     }
   }
 
   if(!listening){
-    Logger.warn("This runtime does not expose chatSend. Enable Beta APIs if available; otherwise ordinary chat input is unsupported by this runtime.");
+    Logger.error("NORMAL CHAT LISTENER NOT AVAILABLE: this Education runtime did not expose chatSend.");
   }
-
   registerScriptEventBridge();
   return listening;
 }

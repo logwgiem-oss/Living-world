@@ -4,17 +4,15 @@ Self-contained JavaScript intelligence for Minecraft Education / Bedrock. No ext
 
 This is rule-based game intelligence, not a trained language model. It understands patterns implemented in its vocabulary; add phrases and intent rules to broaden its understanding.
 
-## API compatibility
+## API compatibility and normal chat
 
-This release targets the stable `@minecraft/server` API version `1.14.0`, matching the dependency version supplied for the user's working Education add-on. The manifest minimum engine version is `1.21.30`, the corresponding Bedrock product-version baseline in Microsoft's API versioning table.
+Release 1.0.6 requests `@minecraft/server` `1.14.0-beta`. The stable `1.14.0` dependency does not expose the pre-release chat-send event; the beta-track dependency is required for the chat listener.
 
-## Talk normally in chat
+Open chat, type normally, and send your message. No prefix or `/scriptevent` is intended for everyday conversation. The script tries `world.afterEvents.chatSend` first, then `world.beforeEvents.chatSend`. If only the before-event exists, conversation processing is deferred with `system.run` so world actions do not run inside the read-only callback.
 
-Living World attempts to listen to ordinary player chat automatically. Open chat, type a message, and send it normally; no prefix or command is intended for everyday conversation.
+The chat event is still a pre-release API. Education runtimes may expose a different API surface from retail Bedrock. On startup, check the Content Log for `NORMAL CHAT LISTENER ACTIVE`. If it instead reports `NORMAL CHAT LISTENER NOT AVAILABLE`, the runtime has not exposed the event and ordinary chat cannot be intercepted by this pack on that build. No runtime test has yet confirmed the event in Education 26.33.
 
-The router checks for `world.afterEvents.chatSend` and then `world.beforeEvents.chatSend` at runtime. Important compatibility note: Microsoft documents these chat-send events as pre-release APIs, so a stable `1.14.0` dependency may not expose them. If neither event exists, the script logs that chat listening is unavailable and retains the script-event bridge as a diagnostic fallback. The exact behaviour must be verified in the target Minecraft Education runtime; the dependency version alone cannot guarantee chat-event availability.
-
-Fallback for testing only:
+Diagnostic fallback only:
 
 ```text
 /scriptevent livingworld:chat YOUR_USERNAME|hello, Living World

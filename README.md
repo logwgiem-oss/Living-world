@@ -2,12 +2,18 @@
 
 Self-contained JavaScript intelligence for Minecraft Bedrock 1.21.130. No external AI, API, model or server: the brain is implemented in scripts using language patterns, intent classification, memory, personality, decisions, rules, observation, events and an allowlisted action registry.
 
-This is rule-based game intelligence, not a trained language model. It understands patterns implemented in its vocabulary and rules; extend those to support more ways of speaking.
+This is rule-based game intelligence, not a trained language model. It understands patterns implemented in its vocabulary; add phrases and intent rules to broaden its understanding.
 
-Install: download the repository ZIP, place the behavior pack in the Bedrock development behavior_packs folder, activate it in a test world, and inspect the content log.
+## Player awareness
 
-Example phrases: hello; are you there?; give me food; I'm hungry; heal me; make it day; make it night; stop the rain; make it rain; make it storm; bring back the fog; I like building castles.
+The pack stores each player profile under their Bedrock player ID and refreshes the username. It records block placements, block breaking, item use and entity hits. Periodic observations record the player name, dimension, approximate coordinates, health, movement and sneaking state. Use `!world who`, `!world observe` and `!world activity` to inspect these systems.
 
-Chat utilities: !world help, !world status, !world memory, !world laws, !world actions, !world remember <text>, !world propose <rule>, !world quest <title>.
+## Supported controls
 
-Limits: Bedrock scripts cannot control every internal feature. Only supported APIs and allowlisted actions are available. !world is a chat fallback, not a custom slash command. Natural language understanding is deterministic and needs more patterns to cover more phrases. The fog action requires the configured resource-pack fog identifier. Test in a copy of your world.
+Natural-language patterns currently include food, healing, time, weather, fog, player game mode, difficulty and Keep Inventory. `!world actions` lists registered actions. Chat commands include `!world help`, `status`, `memory`, `laws`, `quests`, `remember <text>`, `propose <rule>` and `quest <title>`.
+
+The optional in-game self-defeat action is disabled by default (`allowPlayerDefeat:false` in `scripts/config.js`). If enabled, it only targets the requesting player and requires maximum trust. It is not an autonomous punishment feature.
+
+## Install and limits
+
+Download the repository ZIP, place the behavior pack in the Bedrock development behavior_packs folder, activate it in a test world, and inspect the content log. This is deterministic scripted intelligence, not a trained language model. Only validated actions are executable; arbitrary command strings and every possible command combination are deliberately not accepted. Bedrock scripts cannot control every internal game feature. `!world` is a chat fallback, not a custom slash command. The fog action requires the configured resource-pack fog identifier. Test in a copy of your world.

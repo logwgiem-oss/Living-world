@@ -1,0 +1,6 @@
+{
+  "format_version": 2,
+  "header": {"name":"Living World","description":"Self-contained scripted world intelligence","uuid":"6b8d2e2a-8e0f-4d68-9c3a-4a8e6d1f2b70","version":[1,0,0],"min_engine_version":[1,21,130]},
+  "modules":[{"type":"data","uuid":"7d1a3c4e-5f60-4a71-8b92-0c1d2e3f4a50","version":[1,0,0]},{"type":"script","language":"javascript","entry":"scripts/main.js","uuid":"8e2b4d5f-6071-4b82-9ca3-1d2e3f4a5b61","version":[1,0,0]}],
+  "dependencies":[{"module_name":"@minecraft/server","version":"2.4.0"}]
+}

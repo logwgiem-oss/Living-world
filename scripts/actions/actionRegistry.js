@@ -1,0 +1,5 @@
+import {Logger} from "../core/logger.js";
+const A={give_food:p=>p.runCommand("give @s bread 3"),heal_self:p=>p.runCommand("effect @s instant_health 1 1 true"),set_day:(_p,d)=>d.runCommand("time set day"),set_night:(_p,d)=>d.runCommand("time set night"),weather_clear:(_p,d)=>d.runCommand("weather clear"),weather_rain:(_p,d)=>d.runCommand("weather rain"),weather_thunder:(_p,d)=>d.runCommand("weather thunder"),world_fog:p=>p.runCommand("fog @s push suk:lore_fog_day sum:lore_fog_day")};
+const M={give_food:"Here. Take some food.",heal_self:"You are recovering.",set_day:"The day returns.",set_night:"Night settles over the world.",weather_clear:"The skies clear.",weather_rain:"Rain begins to fall.",weather_thunder:"A storm rolls across the world.",world_fog:"The mist returns."};
+export function execute(a,p){if(!A[a])return{ok:false,message:"That action is unavailable."};try{A[a](p,p.dimension);return{ok:true,message:M[a]??"Done."};}catch(e){Logger.error("Action failed: "+a,e);return{ok:false,message:"I could not complete that action. Check the content log."};}}
+export const actionNames=()=>Object.keys(A);

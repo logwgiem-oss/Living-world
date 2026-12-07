@@ -1,0 +1,3 @@
+import {activeLaws} from "./lawBook.js";
+const TRUST={give_food:25,heal_self:30,set_day:40,set_night:40,weather_clear:35,weather_rain:35,weather_thunder:60,world_fog:0};
+export function judge(a,p){if(!(a in TRUST))return{allowed:false,reason:"I do not know how to do that."};if(p.trust<TRUST[a])return{allowed:false,reason:"I do not trust you enough to grant that request."};if(a==="weather_thunder"&&activeLaws().some(l=>/storm/i.test(l.text)))return{allowed:false,reason:"A world law currently prevents storms."};return{allowed:true,reason:"Permitted."};}

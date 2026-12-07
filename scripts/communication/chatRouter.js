@@ -3,44 +3,91 @@ import {handleConversation} from "../brain/conversationEngine.js";
 import {routeCommand} from "../commands/commandRouter.js";
 import {Logger} from "../core/logger.js";
 
-function findPlayer(ev,raw){
-  const direct=ev.initiator??ev.sourceEntity;
-  if(direct?.typeId==="minecraft:player")return world.getAllPlayers().find(p=>p.id===direct.id);
-  const split=raw.indexOf("|");
-  if(split<1)return undefined;
-  const name=raw.slice(0,split).trim().toLowerCase();
-  return world.getAllPlayers().find(p=>p.name.toLowerCase()===name);
-}
-function deliver(p,message,isCommand=false){
-  if(!p){Logger.warn("Education script event needs an online player name. Use NAME|message.");return;}
-  const m=String(message??"").trim();
-  if(!m)return;
+function handle(p,m){
+  if(!p||!m)return;
+  const message=String(m).trim();
+  if(!message)return;
   try{
-    if(isCommand){
-      const cmd=m.startsWith("!world")?m:"!world "+m;
-      routeCommand(p,cmd);
-    }else handleConversation(p,m);
+    if(message.startsWith("!world")){
+      routeCommand(p,message);
+      return;
+    }
+    handleConversation(p,message);
   }catch(err){
-    Logger.error("Education message handler failed",err);
-    try{p.sendMessage("§5[THE WORLD] §fI could not process that message. Check the Content Log.");}catch{}
+    Logger.error("Chat handler failed",err);
+    try{p.sendMessage("§5[THE WORLD] §fI couldn't process that message. Check the Content Log.");}catch{}
   }
 }
-export function registerChat(){
+
+function registerScriptEventBridge(){
   try{
     system.afterEvents.scriptEventReceive.subscribe(ev=>{
       if(ev.id!=="livingworld:chat"&&ev.id!=="livingworld:command")return;
       const raw=String(ev.message??"");
       const split=raw.indexOf("|");
       const direct=ev.initiator??ev.sourceEntity;
-      const player=findPlayer(ev,raw);
-      const payload=direct?.typeId==="minecraft:player"?raw:(split>=0?raw.slice(split+1):"");
-      deliver(player,payload,ev.id==="livingworld:command");
+      let player=direct?.typeId==="minecraft:player"
+        ? world.getAllPlayers().find(p=>p.id===direct.id)
+        : undefined;
+      let message=raw;
+      if(!player&&split>0){
+        const name=raw.slice(0,split).trim().toLowerCase();
+        player=world.getAllPlayers().find(p=>p.name.toLowerCase()===name);
+        message=raw.slice(split+1);
+      }
+      if(!player)return;
+      if(ev.id==="livingworld:command"){
+        const cmd=String(message).trim();
+        routeCommand(player,cmd.startsWith("!world")?cmd:"!world "+cmd);
+      }else handle(player,message);
     });
-    Logger.info("Education-compatible chat bridge registered (scriptEventReceive).");
-    Logger.info("Use /scriptevent livingworld:chat YOUR_USERNAME|hello");
+    Logger.info("Script-event fallback registered.");
     return true;
   }catch(err){
-    Logger.error("Could not register Education script-event chat bridge",err);
+    Logger.warn("Script-event fallback unavailable: "+String(err));
     return false;
   }
+}
+
+export function registerChat(){
+  let listening=false;
+
+  // Prefer the after-event: it runs after the message is sent and permits
+  // normal world-changing script operations inside the callback.
+  try{
+    const signal=world.afterEvents?.chatSend;
+    if(signal&&typeof signal.subscribe==="function"){
+      signal.subscribe(ev=>handle(ev.sender,ev.message));
+      Logger.info("Ordinary chat listener registered (world.afterEvents.chatSend).");
+      listening=true;
+    }
+  }catch(err){
+    Logger.warn("After-chat listener unavailable: "+String(err));
+  }
+
+  // Some experimental runtimes expose only the before-event. Defer all
+  // gameplay work to the next tick because before-event callbacks are read-only.
+  if(!listening){
+    try{
+      const signal=world.beforeEvents?.chatSend;
+      if(signal&&typeof signal.subscribe==="function"){
+        signal.subscribe(ev=>{
+          const sender=ev.sender;
+          const message=ev.message;
+          system.run(()=>handle(sender,message));
+        });
+        Logger.info("Ordinary chat listener registered (world.beforeEvents.chatSend).");
+        listening=true;
+      }
+    }catch(err){
+      Logger.warn("Before-chat listener unavailable: "+String(err));
+    }
+  }
+
+  if(!listening){
+    Logger.warn("This runtime does not expose chatSend. Enable Beta APIs if available; otherwise ordinary chat input is unsupported by this runtime.");
+  }
+
+  registerScriptEventBridge();
+  return listening;
 }

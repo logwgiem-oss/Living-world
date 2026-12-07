@@ -1,0 +1,3 @@
+import {readData,writeData} from "../core/storage.js";const KEY="livingworld:quests";export const getQuests=()=>readData(KEY,[]);
+export function createQuest(title,description="A task for the world."){const q=getQuests(),item={id:"quest_"+Date.now(),title:String(title).slice(0,80),description:String(description).slice(0,200),status:"active",createdAt:Date.now()};q.push(item);writeData(KEY,q.slice(-40));return item;}
+export function completeQuest(id){const q=getQuests(),x=q.find(v=>v.id===id&&v.status==="active");if(!x)return false;x.status="completed";x.completedAt=Date.now();writeData(KEY,q);return true;}

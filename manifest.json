@@ -2,23 +2,23 @@
   "format_version": 2,
   "header": {
     "name": "Living World",
-    "description": "Self-contained scripted world intelligence",
-    "uuid": "f6a9c2d1-4b73-48e5-91a6-2d8c7f3b5e40",
-    "version": [1, 0, 2],
+    "description": "Education-compatible scripted world intelligence",
+    "uuid": "91e6c3a8-5f24-4d70-b2a9-8c1f6e3d5a47",
+    "version": [1, 0, 3],
     "min_engine_version": [1, 21, 130]
   },
   "modules": [
     {
       "type": "data",
-      "uuid": "b2e7d4a9-6c13-45f8-a092-7e1d3b5c8f64",
-      "version": [1, 0, 2]
+      "uuid": "3b7d9f12-6a45-4c80-a1e3-5f2b8d6c9a74",
+      "version": [1, 0, 3]
     },
     {
       "type": "script",
       "language": "javascript",
       "entry": "scripts/main.js",
-      "uuid": "d8c1f5a3-9e27-4b60-83d4-a6f2c9e1b705",
-      "version": [1, 0, 2]
+      "uuid": "c5a2e8f1-7d39-46b0-9c54-2e6f1a8d3b70",
+      "version": [1, 0, 3]
     }
   ],
   "dependencies": [

@@ -1,6 +1,30 @@
 {
   "format_version": 2,
-  "header": {"name":"Living World","description":"Self-contained scripted world intelligence","uuid":"6b8d2e2a-8e0f-4d68-9c3a-4a8e6d1f2b70","version":[1,0,0],"min_engine_version":[1,21,130]},
-  "modules":[{"type":"data","uuid":"7d1a3c4e-5f60-4a71-8b92-0c1d2e3f4a50","version":[1,0,0]},{"type":"script","language":"javascript","entry":"scripts/main.js","uuid":"8e2b4d5f-6071-4b82-9ca3-1d2e3f4a5b61","version":[1,0,0]}],
-  "dependencies":[{"module_name":"@minecraft/server","version":"2.4.0"}]
+  "header": {
+    "name": "Living World",
+    "description": "Self-contained scripted world intelligence",
+    "uuid": "c4e8a1b7-2d63-4f90-9a51-7b3d6e2f8c14",
+    "version": [1, 0, 1],
+    "min_engine_version": [1, 21, 130]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "a91d5f32-7c48-4e06-b2a9-5d8f1c3e7a60",
+      "version": [1, 0, 1]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "e73b2c49-1a85-46d0-8f27-c6b9a4e1d532",
+      "version": [1, 0, 1]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.4.0"
+    }
+  ]
 }

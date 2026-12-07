@@ -12,7 +12,7 @@ The pack stores each player profile under their Bedrock player ID and refreshes 
 
 Natural-language patterns currently include food, healing, time, weather, fog, player game mode, difficulty and Keep Inventory. `!world actions` lists registered actions. Chat commands include `!world help`, `status`, `memory`, `laws`, `quests`, `remember <text>`, `propose <rule>` and `quest <title>`.
 
-The optional in-game self-defeat action is disabled by default (`allowPlayerDefeat:false` in `scripts/config.js`). If enabled, it only targets the requesting player and requires maximum trust. It is not an autonomous punishment feature.
+The optional in-game self-defeat action is disabled by default (`allowPlayerDefeat:false` in `scripts/config.js`). If enabled, it only targets the requesting player and requires maximum trust. The world can refuse requests based on trust and laws. An optional, mild mischief feature (`enableMischief:true`) can apply a two-second Slowness prank only to a very distrusted player (trust 5 or lower), with a 30-minute cooldown; it is off by default. Players can rebuild trust over time through positive interactions.
 
 ## Install and limits
 

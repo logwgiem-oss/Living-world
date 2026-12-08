@@ -16,6 +16,11 @@ Use the working chat command:
 
 The command API requires `@minecraft/server` 2.1.0 or newer. Normal chat is also handled when the runtime exposes the chat-send event.
 
+## What changed in 1.0.19
+
+- Added chained action planning for requests joined with “and” or “then”, executing validated actions in sequence and stopping when an action is refused or fails.
+- Rotated all three manifest UUIDs and incremented the pack version to 1.0.19.
+
 ## What changed in 1.0.18
 
 - Replaced the normal canned-response lists with a procedural response composer. It builds new sentences from the player's message, mood, recorded facts, recent memories and world observations.

@@ -31,7 +31,8 @@ const STRUCTURES = [
 ];
 
 function detectItem(text) {
-  const m=text.match(/\b(?:give|bring|get|find|spawn|make) me (?:some |a |an |one |a stack of )?(?:about )?(\d{1,4}\s+)?([a-z][a-z0-9 _-]{1,40}?)(?: please)?$/);
+  const m=text.match(/\b(?:(?:could|can|would) you )?(?:please )?(?:give|bring|get|find|spawn|make) me (?:a stack of |some |a |an |one )?(?:about )?(\d{1,4}\s+)?([a-z][a-z0-9 _-]{1,40}?)(?: please)?$/)
+    || text.match(/\b(?:i need|i want|i would like|i'd like|can i have) (?:some |a |an )?(\d{1,4}\s+)?([a-z][a-z0-9 _-]{1,40}?)(?: please)?$/);
   if(!m)return null;
   let name=m[2].trim().replace(/\s+/g," ");
   if(["food","help","healing","health","something"].includes(name))return null;

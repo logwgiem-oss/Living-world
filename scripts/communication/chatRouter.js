@@ -25,8 +25,8 @@ function handle(player, rawMessage) {
 function registerWorldCommand() {
   system.beforeEvents.startup.subscribe((init) => {
     try {
-      // Token parameters are reassembled so longer free-form messages reach the brain.
-      const optionalParameters = Array.from({ length: 24 }, (_, i) => ({
+      // Bedrock custom commands support at most 8 parameters. Reassemble them so a short free-form message reaches the brain.
+      const optionalParameters = Array.from({ length: 8 }, (_, i) => ({
         name: "part" + (i + 1),
         type: CustomCommandParamType.String
       }));

@@ -8,6 +8,8 @@ const A = {
   jump_boost:p=>p.runCommand("effect @s jump_boost 30 1 true"),
   set_day:(_p,d)=>d.runCommand("time set day"),
   set_night:(_p,d)=>d.runCommand("time set night"),
+  set_noon:(_p,d)=>d.runCommand("time set noon"),
+  set_sunset:(_p,d)=>d.runCommand("time set sunset"),
   weather_clear:(_p,d)=>d.runCommand("weather clear"),
   weather_rain:(_p,d)=>d.runCommand("weather rain"),
   weather_thunder:(_p,d)=>d.runCommand("weather thunder"),
@@ -23,21 +25,39 @@ const A = {
   keep_inventory_off:(_p,d)=>d.runCommand("gamerule keepinventory false")
 };
 const M = {
-  give_food:"Here. Take some food.",give_torches:"Sixteen torches. Light the way.",
-  give_building_blocks:"Here are building blocks for your project.",heal_self:"You are recovering.",
-  speed_boost:"A little burst of speed.",jump_boost:"Try that jump.",
-  set_day:"The day returns.",set_night:"Night settles over the world.",
-  weather_clear:"The skies clear.",weather_rain:"Rain begins to fall.",
-  weather_thunder:"A storm rolls across the world.",world_fog:"The mist returns.",
-  mode_creative:"Your game mode is now Creative.",mode_survival:"Your game mode is now Survival.",
-  mode_adventure:"Your game mode is now Adventure.",difficulty_peaceful:"Difficulty set to Peaceful.",
-  difficulty_easy:"Difficulty set to Easy.",difficulty_normal:"Difficulty set to Normal.",
-  difficulty_hard:"Difficulty set to Hard.",keep_inventory_on:"Keep Inventory is enabled.",
-  keep_inventory_off:"Keep Inventory is disabled."
+  give_food:"Food is yours. I have provided for you.",
+  give_torches:"Sixteen torches. I have lit a path for you.",
+  give_building_blocks:"Building materials delivered.",
+  heal_self:"Your health is restored.",
+  speed_boost:"I have changed the pace around you. Move swiftly.",
+  jump_boost:"Gravity feels lighter. Make the most of it.",
+  set_day:"The sky brightens. Day has returned.",
+  set_night:"The sun gives way to night.",
+  set_noon:"The sun reaches its highest point.",
+  set_sunset:"The horizon turns toward evening.",
+  weather_clear:"The clouds part. The weather is clear.",
+  weather_rain:"Rain falls across the world.",
+  weather_thunder:"The storm answers.",
+  world_fog:"The mist returns.",
+  mode_creative:"Creative mode. Shape the world as you wish.",
+  mode_survival:"Survival mode. The world has its rules.",
+  mode_adventure:"Adventure mode is now active.",
+  difficulty_peaceful:"The world is now peaceful.",
+  difficulty_easy:"The world grows gentler.",
+  difficulty_normal:"The world returns to its normal balance.",
+  difficulty_hard:"The world becomes more demanding.",
+  keep_inventory_on:"Your belongings will remain with you.",
+  keep_inventory_off:"The usual inventory rules now apply."
 };
 export function execute(action,player) {
-  if (!A[action]) return {ok:false,message:"That action is not in my approved action list yet."};
-  try { A[action](player,player.dimension); return {ok:true,message:M[action] || "Done."}; }
-  catch(error) { Logger.error("Action failed: "+action,error); return {ok:false,message:"I could not complete that action. Check the Content Log."}; }
+  if (!A[action]) return {ok:false,message:"That power is not available yet."};
+  try {
+    const result=A[action](player,player.dimension);
+    if (result && typeof result.then==="function") result.catch(error=>Logger.error("Action failed: "+action,error));
+    return {ok:true,message:M[action] || "The world has changed."};
+  } catch(error) {
+    Logger.error("Action failed: "+action,error);
+    return {ok:false,message:"I tried, but this world would not allow that change. Check the Content Log."};
+  }
 }
 export const actionNames=()=>Object.keys(A);

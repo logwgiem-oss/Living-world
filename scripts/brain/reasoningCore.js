@@ -2,21 +2,21 @@
 // Offline, deterministic symbolic reasoning for the stable Bedrock Script API.
 // This is a transparent rule-and-memory engine, not a trained neural language model.
 
-const clean = value => String(value ?? "").replace(/\\s+/g, " ").trim();
+const clean = value => String(value ?? "").replace(/\s+/g, " ").trim();
 const has = (text, patterns) => patterns.some(pattern => pattern.test(text));
 const recent = (items, count) => Array.isArray(items) ? items.slice(-count) : [];
 
 function classify(text) {
   const t = clean(text).toLowerCase();
-  if (has(t, [/\\bwho are you\\b/, /\\bwhat are you\\b/, /\\byour purpose\\b/, /\\bwhy do you exist\\b/])) return "identity";
-  if (has(t, [/\\bhow are you\\b/, /\\bhow do you feel\\b/, /\\byour mood\\b/])) return "mood";
-  if (has(t, [/\\bwhat do you think\\b/, /\\byour opinion\\b/, /\\bwhat is your opinion\\b/])) return "opinion";
-  if (has(t, [/\\bwhat is happening\\b/, /\\bwhat's happening\\b/, /\\bwhat is going on\\b/, /\\bdescribe this world\\b/])) return "world";
-  if (has(t, [/\\bwhat do you remember\\b/, /\\bwhat have you learned\\b/, /\\bwhat do you know about me\\b/])) return "memory";
-  if (has(t, [/\\bwhat should i do\\b/, /\\bany ideas\\b/, /\\bwhat now\\b/, /\\bgive me a quest\\b/, /\\bmake me a quest\\b/])) return "suggestion";
-  if (has(t, [/\\bdo you trust me\\b/, /\\bare we friends\\b/, /\\bwhat do you think of me\\b/])) return "relationship";
-  if (has(t, [/\\bwhy\\b/])) return "why";
-  if (has(t, [/\\bhello\\b/, /\\bhi\\b/, /\\bhey\\b/, /\\bgreetings\\b/])) return "greeting";
+  if (has(t, [/\bwho are you\b/, /\bwhat are you\b/, /\byour purpose\b/, /\bwhy do you exist\b/])) return "identity";
+  if (has(t, [/\bhow are you\b/, /\bhow do you feel\b/, /\byour mood\b/])) return "mood";
+  if (has(t, [/\bwhat do you think\b/, /\byour opinion\b/, /\bwhat is your opinion\b/])) return "opinion";
+  if (has(t, [/\bwhat is happening\b/, /\bwhat's happening\b/, /\bwhat is going on\b/, /\bdescribe this world\b/])) return "world";
+  if (has(t, [/\bwhat do you remember\b/, /\bwhat have you learned\b/, /\bwhat do you know about me\b/])) return "memory";
+  if (has(t, [/\bwhat should i do\b/, /\bany ideas\b/, /\bwhat now\b/, /\bgive me a quest\b/, /\bmake me a quest\b/])) return "suggestion";
+  if (has(t, [/\bdo you trust me\b/, /\bare we friends\b/, /\bwhat do you think of me\b/])) return "relationship";
+  if (has(t, [/\bwhy\b/])) return "why";
+  if (has(t, [/\bhello\b/, /\bhi\b/, /\bhey\b/, /\bgreetings\b/])) return "greeting";
   return "conversation";
 }
 
@@ -53,6 +53,8 @@ function answer(kind, context) {
       return "I am Living World. I am a local world-intelligence system running inside this world, not a person and not an online service. I observe events, keep this world's records, speak with its players and make decisions within the actions I am allowed to perform.";
     case "mood":
       return "I am feeling " + mood + " at the moment. That is my current world-state, shaped by what has happened here; it can change as this world changes.";
+    case "opinion":
+      return "My current view is cautious rather than certain. I form opinions from recorded events, player actions and this world's history. Tell me the subject and I can give you a more grounded judgement.";
     case "world":
       return world.length ? world.join(". ") + ". I am still learning which events matter most." : "I do not have enough current world observations to describe conditions reliably yet. I will build that picture as I observe more.";
     case "memory":

@@ -12,7 +12,7 @@ Use the short chat alias:
 /world make it daytime
 /world give me some food
 /world give me diamonds
-/world give me 64 oak planks
+/world give me a stack of oak planks
 /world find the nearest village
 /world surprise me with a prank
 ```
@@ -27,9 +27,11 @@ Living World can also start conversations without being prompted. Its autonomy s
 
 ## What it can do
 
-The intent system now parses general item requests into Minecraft item identifiers and bounded amounts, supports structure searches through Bedrock's locate command, and includes harmless surprise actions. Examples include asking for diamonds, a stack of oak planks, or the nearest village. The exact item or structure still has to be a valid identifier supported by the active Minecraft version. It can remember selected player-provided facts, track interactions and respond according to its current rules and relationship state.
+Item requests are now matched against Minecraft's registered item types before becoming actions, rather than blindly turning any phrase into a guessed item ID. It supports common aliases such as diamonds, emeralds, gold, iron, wood and planks, and recognizes a requested stack as 64 items. Unknown item names are treated as conversation instead of being sent to the give command. Structure searches use a small allowlist of known structure phrases. Supported world actions include time and weather changes, game-mode changes, selected difficulty and gamerule changes, and harmless surprise effects.
 
-This is still local scripted intelligence, not a trained language model. It interprets common natural-language request patterns and turns validated requests into supported Minecraft actions; it does not understand every possible sentence or have unrestricted control over every game system. Requests are limited to actions explicitly implemented in the action registry and checked by the world rules.
+Replies now have more variations and avoid selecting a line that Living World has used very recently in the same conversation. The conversation system already stores recent turns; this release begins using that history when choosing a reply.
+
+This is still local scripted intelligence, not a trained language model. It interprets common natural-language request patterns and turns validated requests into supported Minecraft actions; it does not understand every possible sentence or have unrestricted control over every game system. Quests are currently stored records, not yet a full objective-tracking system, and autonomy still needs a deeper decision and event system.
 
 ## Install and test
 

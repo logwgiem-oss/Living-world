@@ -1,3 +1,4 @@
+import {ItemTypes} from "@minecraft/server";
 import {Logger} from "../core/logger.js";
 const A = {
   give_food:p=>p.runCommand("give @s bread 3"),
@@ -24,15 +25,20 @@ const A = {
   keep_inventory_on:(_p,d)=>d.runCommand("gamerule keepinventory true"),
   keep_inventory_off:(_p,d)=>d.runCommand("gamerule keepinventory false")
 };
+function failed(result) {
+  return result && typeof result.successCount === "number" && result.successCount === 0;
+}
 export function execute(action,player,options={}) {
   try {
     let result,message;
     if(action==="give_item"){
-      const id=String(options.itemId||"");
+      const id=String(options.itemId||"").toLowerCase();
       const count=Math.max(1,Math.min(64,Math.floor(Number(options.count)||1)));
-      if(!/^[a-z0-9_]+:[a-z0-9_]+$/.test(id))return{ok:false,message:"I couldn't identify that item. Try its Minecraft item name."};
+      if(!/^[a-z0-9_]+:[a-z0-9_]+$/.test(id) || !ItemTypes.get(id)) {
+        return {ok:false,message:"I could not find that as an item in this Minecraft world. Try the item's actual name."};
+      }
       result=player.runCommand("give @s "+id+" "+count);
-      message="I have tried to give you "+count+" "+id.split(":")[1].replace(/_/g," ")+".";
+      message="I gave you "+count+" "+id.split(":")[1].replace(/_/g," ")+".";
     } else if(action==="locate_structure"){
       const id=String(options.structure||"").toLowerCase();
       if(!/^[a-z0-9_]+$/.test(id))return{ok:false,message:"I couldn't identify that structure."};
@@ -52,9 +58,14 @@ export function execute(action,player,options={}) {
       result=A[action](player,player.dimension);
       message="The world has changed.";
     }
-    if(result&&typeof result.then==="function")result.catch(error=>Logger.error("Action failed: "+action,error));
-    else if(result&&typeof result.successCount==="number"&&result.successCount===0)return{ok:false,message:result.statusMessage||"Minecraft rejected that action. Check permissions and the Content Log."};
+    if(result&&typeof result.then==="function") {
+      return {ok:false,message:"Minecraft has not confirmed that action yet. Check the Content Log if it did not happen."};
+    }
+    if(failed(result))return{ok:false,message:result.statusMessage||"Minecraft rejected that action. Check permissions and the Content Log."};
     return{ok:true,message};
-  } catch(error){Logger.error("Action failed: "+action,error);return{ok:false,message:"Minecraft would not allow that action here: "+String(error?.message||error)};}
+  } catch(error) {
+    Logger.error("Action failed: "+action,error);
+    return{ok:false,message:"Minecraft would not allow that action here: "+String(error?.message||error)};
+  }
 }
 export const actionNames=()=>Object.keys(A);

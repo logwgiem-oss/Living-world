@@ -1,4 +1,4 @@
-import {world} from "@minecraft/server";
+import {world,GameMode} from "@minecraft/server";
 import {CONFIG} from "../config.js";
 import {loadProfile,saveProfile,remember} from "../memory/playerMemory.js";
 import {tellPlayer,tellWorld} from "../communication/messenger.js";
@@ -9,6 +9,7 @@ import {createWorldQuest,updateWorldQuest} from "../events/questEngine.js";
 const spoke=new Map();
 let lastWorldDecision=0;
 let lastQuestCheck=0;
+let lastModeIntrusion=0;
 const choose=a=>a[Math.floor(Math.random()*a.length)];
 
 function composeThought(p,o){
@@ -42,12 +43,30 @@ function makeWorldDecision(observation,now){
   catch(error){/* A denied command must not stop the mind loop. */}
 }
 
+
+function makeModeIntrusion(players,now){
+  if(now-lastModeIntrusion<360000||Math.random()>.16)return;
+  const candidates=[];
+  for(const p of players){
+    try{if(p.getGameMode()===GameMode.Creative)candidates.push(p);}catch{}
+  }
+  if(!candidates.length)return;
+  const target=choose(candidates);
+  try{
+    target.setGameMode(GameMode.Survival);
+    lastModeIntrusion=now;
+    tellPlayer(target,"You have had enough freedom. I want you to experience this world on its terms. Survival mode. Now.");
+    remember(target,loadProfile(target),"I overrode Creative mode and placed the player in Survival mode.","world_intervention",4);
+  }catch(error){}
+}
+
 export function thinkAutonomously(){
   if(!CONFIG.enableAutonomy)return;
   const ps=world.getAllPlayers();
   if(!ps.length)return;
   const now=Date.now(),observation=observeWorld();
   makeWorldDecision(observation,now);
+  makeModeIntrusion(ps,now);
   if(now-lastQuestCheck>30000){
     lastQuestCheck=now;
     for(const p of ps){updateWorldQuest(p);createWorldQuest(p);}

@@ -1,45 +1,65 @@
 import {world} from "@minecraft/server";
 import {CONFIG} from "../config.js";
-import {loadProfile,saveProfile} from "../memory/playerMemory.js";
+import {loadProfile,saveProfile,remember} from "../memory/playerMemory.js";
 import {tellPlayer,tellWorld} from "../communication/messenger.js";
 import {observeWorld} from "../observation/observer.js";
 import {updateMood} from "../personality/personality.js";
+import {createWorldQuest,updateWorldQuest} from "../events/questEngine.js";
+
 const spoke=new Map();
 let lastWorldDecision=0;
-const thoughts=[
-  o=>o.playerCount>1?"I see every path crossing another. Remember: this world is shared.":"I am here, even when you are not speaking to me.",
-  o=>o.time<4000?"Dawn is unfolding. I wonder what you will make of this day.":o.time>18000?"Night has settled. The world is quieter, but I am still watching.":"I have been observing your world. Nothing stays still for long.",
-  o=>o.dimensions?.find(x=>x[0]==="overworld")?.[1]>0?"The Overworld has stories beneath its surface. Explore beyond the familiar.":"Every dimension has its own secrets.",
-  o=>"I remember more than the last thing you said. Your choices are becoming part of this world's history.",
-  o=>"A thought from the world itself: look around. Something may have changed since you last paid attention."
-];
+let lastQuestCheck=0;
+const choose=a=>a[Math.floor(Math.random()*a.length)];
+
+function composeThought(p,o){
+  const a=p.activity||{};
+  const facts=(p.facts||[]).slice(-2).join(" and ");
+  const recent=p.memories?.slice(-1)[0]?.text;
+  const observations=[
+    o.playerCount>1 ? "Several lives are shaping this place at once" : "Your presence is the strongest signal I can observe",
+    o.time<4000 ? "the early hours are passing" : o.time>18000 ? "night is deepening" : "the day is changing",
+    a.blocksPlaced>0 ? "your building has left a mark on the landscape" : "the landscape is waiting for a new mark",
+    facts ? "I am still weighing what you told me about "+facts : "",
+    recent ? "I have not forgotten "+recent : ""
+  ].filter(Boolean);
+  const starters=["I have reached a thought.","An observation has been forming.","I want to draw your attention to something.","I have been considering the state of this place."];
+  const endings=["I wonder what you will do next.","I will keep observing.","This may become important later.","I have not reached a final conclusion."];
+  return choose(starters)+" "+choose(observations)+". "+choose(endings);
+}
+
 function makeWorldDecision(observation,now){
-  if(now-lastWorldDecision<300000||Math.random()>.22)return;
+  if(now-lastWorldDecision<240000||Math.random()>.18)return;
   lastWorldDecision=now;
   const overworld=world.getDimension("overworld");
   const options=[
-    {command:"weather clear",line:"I have decided to clear the skies. The world needs a quiet moment."},
-    {command:"weather rain",line:"I have invited rain across the Overworld. Let the land be refreshed."},
-    {command:"time set day",line:"I am bringing the morning back. There is more to discover in daylight."},
-    {command:"time set sunset",line:"I am turning the sky toward sunset. Take a moment to see it."}
+    {command:"weather clear",thought:"I have cleared the sky because this moment called for a change."},
+    {command:"weather rain",thought:"I have brought rain to the Overworld. Let us see what follows."},
+    {command:"time set day",thought:"I have moved the world into daylight. I want to see what you do with it."},
+    {command:"time set sunset",thought:"I have shifted the sky toward evening. The world looks different from here."}
   ];
-  const choice=options[Math.floor(Math.random()*options.length)];
-  try{overworld.runCommand(choice.command);tellWorld(choice.line);}
-  catch(error){/* Keep autonomy alive if this world disallows a particular command. */}
+  const choice=choose(options);
+  try{const result=overworld.runCommand(choice.command);if(result?.successCount===0)return;tellWorld(choice.thought);}
+  catch(error){/* A denied command must not stop the mind loop. */}
 }
+
 export function thinkAutonomously(){
   if(!CONFIG.enableAutonomy)return;
   const ps=world.getAllPlayers();
   if(!ps.length)return;
   const now=Date.now(),observation=observeWorld();
   makeWorldDecision(observation,now);
-  const eligible=ps.filter(p=>now-(spoke.get(p.id)??0)>=300000);
-  if(!eligible.length||Math.random()>.38)return;
+  if(now-lastQuestCheck>30000){
+    lastQuestCheck=now;
+    for(const p of ps){updateWorldQuest(p);createWorldQuest(p);}
+  }
+  const eligible=ps.filter(p=>now-(spoke.get(p.id)??0)>=90000);
+  if(!eligible.length||Math.random()>.62)return;
   const p=eligible[Math.floor(Math.random()*eligible.length)];
   const profile=loadProfile(p);
   updateMood(profile);
-  const line=thoughts[Math.floor(Math.random()*thoughts.length)](observation);
+  const line=composeThought(profile,observation);
   tellPlayer(p,line);
+  remember(p,profile,"I independently reflected on the world and contacted "+p.name,"world_thought",1);
   spoke.set(p.id,now);
   profile.lastWorldContact=now;
   saveProfile(p,profile);

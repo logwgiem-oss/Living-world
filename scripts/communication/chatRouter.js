@@ -22,7 +22,7 @@ function handle(player, rawMessage) {
   }
 }
 
-function registerWorldCommand() {
+export function registerWorldCommand() {
   system.beforeEvents.startup.subscribe((init) => {
     try {
       const optionalParameters = Array.from({ length: 8 }, (_, i) => ({
@@ -54,10 +54,7 @@ function registerWorldCommand() {
   });
 }
 
-export function registerChat() {
-  registerWorldCommand();
-
-  // Stable fallback: script events work even when chatSend is unavailable.
+export function registerChatListeners() {
   try {
     world.afterEvents.scriptEventReceive.subscribe(event => {
       if (event.id !== "livingworld:chat") return;

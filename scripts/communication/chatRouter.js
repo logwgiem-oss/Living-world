@@ -37,18 +37,18 @@ function registerWorldCommand() {
         cheatsRequired: false,
         optionalParameters
       }, (origin, ...parts) => {
-        const player = origin.sourceEntity;
+        const player = origin.initiator ?? origin.sourceEntity;
         if (!player || typeof player.sendMessage !== "function") {
           return { status: CustomCommandStatus.Failure, message: "Use this command as a player." };
         }
         const message = parts.filter(v => typeof v === "string" && v.length).join(" ").trim();
         if (!message) {
-          return { status: CustomCommandStatus.Success, message: "Try /world hello, /world create a quest for me, or /world what do you remember?" };
+          return { status: CustomCommandStatus.Success, message: "Try /livingworld:world hello, /livingworld:world create a quest, or /livingworld:world what do you remember?" };
         }
         system.run(() => handle(player, message));
         return { status: CustomCommandStatus.Success, message: "Living World received your message." };
       });
-      Logger.info("Registered /world conversation command.");
+      Logger.info("Registered /livingworld:world conversation command.");
     } catch (error) {
       Logger.error("Could not register /world custom command", error);
     }
@@ -77,6 +77,6 @@ export function registerChat() {
       return true;
     } catch (error) { Logger.warn("Before-chat registration failed: " + String(error)); }
   }
-  Logger.warn("Normal chat event unavailable; use /world <your message>.");
+  Logger.warn("Normal chat event unavailable; use /livingworld:world <your message>.");
   return false;
 }

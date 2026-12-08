@@ -1,5 +1,10 @@
 # Living World
 
+## What changed in 1.0.21
+
+- Added a guarded natural-language command bridge for a wider range of Minecraft commands: time, weather, difficulty, game mode, gamerules, item grants, effects, structure/biome locating, self-teleport, spawnpoint, XP, titles, chat and visual/audio feedback.
+- Commands are checked against a safe command grammar before execution; chained commands and destructive or administrative command families are rejected. This is not unrestricted execution of every command.
+
 ## What changed in 1.0.20
 
 - Built on the existing main-branch implementation; the pack header UUID and module UUIDs are preserved so existing world dynamic-property memory remains associated with the same pack identity.
@@ -46,7 +51,7 @@ This is locally generated, rule-based JavaScript intelligence, not a trained lar
 
 ## Safety and control
 
-World changes remain restricted to the validated action registry. The pack does not execute arbitrary text as a Minecraft command and does not implement player-killing or lethal punishment. Non-lethal atmosphere, quests, weather and supported game-mode changes can be expanded separately.
+World changes remain restricted to the validated action registry. The pack routes supported command text through a guarded command bridge; unsupported or destructive commands are rejected. It does not implement player-killing or lethal punishment. Non-lethal atmosphere, quests, weather and supported game-mode changes can be expanded separately.
 
 ## Test
 

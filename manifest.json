@@ -2,39 +2,23 @@
   "format_version": 2,
   "header": {
     "name": "Living World",
-    "description": "Education-compatible scripted world intelligence with natural chat",
-    "uuid": "f31a8c72-5d94-4e61-a7b3-92c0d5e8146f",
-    "version": [
-      1,
-      0,
-      16
-    ],
-    "min_engine_version": [
-      1,
-      21,
-      100
-    ]
+    "description": "Education-compatible scripted world intelligence with validated natural chat",
+    "uuid": "9b2d6e41-83f7-4a20-bc56-1e9d7f3048a2",
+    "version": [1, 0, 17],
+    "min_engine_version": [1, 21, 100]
   },
   "modules": [
     {
       "type": "data",
-      "uuid": "a62d9f10-7c43-4b85-9e21-6f0a3d8c5274",
-      "version": [
-        1,
-        0,
-        16
-      ]
+      "uuid": "c5a81f37-2d94-46be-9a03-7f1c8d625e40",
+      "version": [1, 0, 17]
     },
     {
       "type": "script",
       "language": "javascript",
       "entry": "scripts/main.js",
-      "uuid": "e84b1c39-2a76-45d0-b913-7f5e0a6c428d",
-      "version": [
-        1,
-        0,
-        16
-      ]
+      "uuid": "7e3c0a95-b142-4f68-8d21-5a9e2c704fb3",
+      "version": [1, 0, 17]
     }
   ],
   "dependencies": [

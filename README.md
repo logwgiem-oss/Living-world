@@ -1,34 +1,34 @@
 # Living World
 
-Self-contained JavaScript intelligence for Minecraft Education / Bedrock. No external AI, API, model or server: the brain is implemented in scripts using language patterns, intent classification, memory, personality, decisions, rules, observation, events and an allowlisted action registry.
+Self-contained JavaScript intelligence for Minecraft Education / Bedrock. No external AI service is used. The behaviour pack combines phrase-based language understanding, intent detection, player memory, personality, relationships, world observation, autonomous speech, events and an allowlisted action system.
 
-This is rule-based game intelligence, not a trained language model. It understands patterns implemented in its vocabulary; add phrases and intent rules to broaden its understanding.
+## Talk to Living World
 
-## API compatibility
-
-Release 1.0.7 restores the stable `@minecraft/server` `1.14.0` dependency. The previous `1.14.0-beta` dependency could prevent the pack from loading in worlds where Beta APIs are not enabled or supported. This release uses the stable dependency so the behavior pack can start again in the Education environment that accepts 1.14.0.
-
-## Talk normally in chat
-
-The chat router checks for `world.afterEvents.chatSend` and then `world.beforeEvents.chatSend` at runtime. These chat-send events are pre-release APIs and are not part of the stable 1.14.0 surface. Therefore, ordinary chat listening is **not guaranteed** in this stable-only build. If the Education runtime exposes either event anyway, Living World will use it; otherwise the Content Log reports that the chat listener is unavailable.
-
-A script-event diagnostic fallback remains available:
+Use the custom chat command:
 
 ```text
-/scriptevent livingworld:chat YOUR_USERNAME|hello, Living World
-/scriptevent livingworld:command YOUR_USERNAME|status
+/world hello
+/world what do you remember about me
+/world make it daytime
+/world give me some food
 ```
 
-## Player awareness
+The command is registered as `livingworld:world`. Minecraft's custom-command system provides the short chat alias `/world` as well as the namespaced form. The message is passed into the same conversation engine used by the normal chat listener.
 
-The pack stores each player profile under their Bedrock player ID and refreshes the username. It records block placements, block breaking, item use and entity hits. Periodic observations record the player name, dimension, approximate coordinates, health, movement and sneaking state.
+The command currently accepts up to eight space-separated words because custom command parameters are token-based. The pack also listens for ordinary chat through `world.afterEvents.chatSend` or `world.beforeEvents.chatSend` when the installed runtime exposes those events.
 
-## Supported controls
+## Autonomous speech
 
-Natural-language patterns currently include food, healing, time, weather, fog, player game mode, difficulty and Keep Inventory. The `!world` tools include `help`, `status`, `activity`, `who`, `observe`, `memory`, `laws`, `quests`, `remember <text>`, `propose <rule>` and `quest <title>`.
+Living World can also start conversations without being prompted. Its autonomy scheduler periodically observes the world and may send a spontaneous message to an online player. This is controlled by `enableAutonomy` and the timing settings in `scripts/config.js`.
 
-The optional in-game self-defeat action is disabled by default (`allowPlayerDefeat:false` in `scripts/config.js`). If enabled, it only targets the requesting player and requires maximum trust. The world can refuse requests based on trust and laws. An optional, mild mischief feature (`enableMischief:true`) can apply a two-second Slowness prank only to a very distrusted player (trust 5 or lower), with a 30-minute cooldown; it is off by default. Players can rebuild trust over time through positive interactions.
+## What it can do
 
-## Install and limits
+The conversation engine recognises implemented language patterns and supported requests such as food, healing, time, weather, fog, player game mode, difficulty and Keep Inventory. It can remember selected player-provided facts, track interactions and respond according to its current rules and relationship state.
 
-Import the behavior pack into Minecraft Education and activate it in a test world. This is deterministic scripted intelligence, not a trained language model. Only validated actions are executable; arbitrary command strings and every possible command combination are deliberately not accepted. Bedrock scripts cannot control every internal game feature. The fog action requires the configured resource-pack fog identifier. Test in a copy of your world.
+This is scripted intelligence, not a trained language model. It does not understand every possible sentence, and it cannot safely or reliably perform every possible Minecraft action. Requests are limited to actions explicitly implemented in the action registry and checked by the world rules.
+
+## Install and test
+
+Import the behaviour pack into Minecraft Education and activate it in a test world. The current manifest targets `@minecraft/server` `2.0.0-beta`; the user's Education installation must expose that module version for this build to load. Actual runtime compatibility still needs to be confirmed in the target world. Check the Content Log if the pack reports an import, module, or script error.
+
+The fog action requires the configured resource-pack fog identifier. Test changes in a copy of your world.

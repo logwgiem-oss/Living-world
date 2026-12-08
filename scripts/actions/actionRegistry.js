@@ -1,5 +1,6 @@
 import {Logger} from "../core/logger.js";
 const A = {
+  give_diamonds:p=>p.runCommand("give @s diamond 8"),
   give_food:p=>p.runCommand("give @s bread 3"),
   give_torches:p=>p.runCommand("give @s torch 16"),
   give_building_blocks:p=>p.runCommand("give @s oak_planks 64"),
@@ -25,6 +26,7 @@ const A = {
   keep_inventory_off:(_p,d)=>d.runCommand("gamerule keepinventory false")
 };
 const M = {
+  give_diamonds:"Eight diamonds. I heard what you asked for.",
   give_food:"Food is yours. I have provided for you.",
   give_torches:"Sixteen torches. I have lit a path for you.",
   give_building_blocks:"Building materials delivered.",

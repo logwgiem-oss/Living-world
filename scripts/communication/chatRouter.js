@@ -1,9 +1,5 @@
 import {
-  world,
-  system,
-  CommandPermissionLevel,
-  CustomCommandParamType,
-  CustomCommandStatus
+  world, system, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus
 } from "@minecraft/server";
 import { handleConversation } from "../brain/conversationEngine.js";
 import { routeCommand } from "../commands/commandRouter.js";
@@ -14,7 +10,6 @@ function handle(player, rawMessage) {
   if (!player || typeof rawMessage !== "string") return;
   const message = rawMessage.trim();
   if (!message) return;
-
   try {
     if (message.startsWith("!world")) {
       routeCommand(player, message);
@@ -23,59 +18,37 @@ function handle(player, rawMessage) {
     handleConversation(player, message);
   } catch (error) {
     Logger.error("Chat handler failed", error);
-    try {
-      tellPlayer(player, "I couldn't process that message. Check the Content Log.");
-    } catch {}
+    try { tellPlayer(player, "I couldn't process that. Check the Content Log."); } catch {}
   }
 }
 
 function registerWorldCommand() {
   system.beforeEvents.startup.subscribe((init) => {
     try {
-      // Eight optional words let players send a short natural-language request.
-      // Minecraft custom command parameters are token-based, so join them back
-      // into one sentence before passing it to the conversation engine.
-      const optionalParameters = Array.from({ length: 8 }, (_, index) => ({
-        name: "word" + (index + 1),
+      // Token parameters are reassembled so longer free-form messages reach the brain.
+      const optionalParameters = Array.from({ length: 24 }, (_, i) => ({
+        name: "part" + (i + 1),
         type: CustomCommandParamType.String
       }));
-
-      init.customCommandRegistry.registerCommand(
-        {
-          name: "livingworld:world",
-          description: "Talk to Living World",
-          permissionLevel: CommandPermissionLevel.Any,
-          cheatsRequired: false,
-          optionalParameters
-        },
-        (origin, ...words) => {
-          const player = origin.sourceEntity;
-          const message = words.filter((word) => typeof word === "string" && word.length > 0).join(" ").trim();
-
-          if (!player || typeof player.sendMessage !== "function") {
-            return {
-              status: CustomCommandStatus.Failure,
-              message: "This command can only be used by a player."
-            };
-          }
-
-          if (!message) {
-            return {
-              status: CustomCommandStatus.Success,
-              message: "Try /world hello, /world what are you doing, or /world make it day."
-            };
-          }
-
-          // Custom command callbacks run in a read-only context.
-          system.run(() => handle(player, message));
-
-          return {
-            status: CustomCommandStatus.Success,
-            message: "Message sent to Living World."
-          };
+      init.customCommandRegistry.registerCommand({
+        name: "livingworld:world",
+        description: "Talk to Living World using a message",
+        permissionLevel: CommandPermissionLevel.Any,
+        cheatsRequired: false,
+        optionalParameters
+      }, (origin, ...parts) => {
+        const player = origin.sourceEntity;
+        if (!player || typeof player.sendMessage !== "function") {
+          return { status: CustomCommandStatus.Failure, message: "Use this command as a player." };
         }
-      );
-      Logger.info("Registered /world (livingworld:world) conversation command.");
+        const message = parts.filter(v => typeof v === "string" && v.length).join(" ").trim();
+        if (!message) {
+          return { status: CustomCommandStatus.Success, message: "Try /world hello, /world create a quest for me, or /world what do you remember?" };
+        }
+        system.run(() => handle(player, message));
+        return { status: CustomCommandStatus.Success, message: "Living World received your message." };
+      });
+      Logger.info("Registered /world conversation command.");
     } catch (error) {
       Logger.error("Could not register /world custom command", error);
     }
@@ -84,41 +57,26 @@ function registerWorldCommand() {
 
 export function registerChat() {
   registerWorldCommand();
-
   const afterSignal = world.afterEvents?.chatSend;
   const beforeSignal = world.beforeEvents?.chatSend;
-
-  Logger.info(
-    "Chat API probe: afterEvents.chatSend=" + !!afterSignal +
-    ", beforeEvents.chatSend=" + !!beforeSignal
-  );
-
+  Logger.info("Chat API probe: after=" + !!afterSignal + ", before=" + !!beforeSignal);
   if (afterSignal && typeof afterSignal.subscribe === "function") {
     try {
-      afterSignal.subscribe((event) => {
-        handle(event.sender, event.message);
-      });
-      Logger.info("Natural chat listener registered on world.afterEvents.chatSend.");
+      afterSignal.subscribe(event => handle(event.sender, event.message));
+      Logger.info("Normal chat listener registered (afterEvents).");
       return true;
-    } catch (error) {
-      Logger.warn("After-chat listener registration failed: " + String(error));
-    }
+    } catch (error) { Logger.warn("After-chat registration failed: " + String(error)); }
   }
-
   if (beforeSignal && typeof beforeSignal.subscribe === "function") {
     try {
-      beforeSignal.subscribe((event) => {
-        const player = event.sender;
-        const message = event.message;
+      beforeSignal.subscribe(event => {
+        const player = event.sender, message = event.message;
         system.run(() => handle(player, message));
       });
-      Logger.info("Natural chat listener registered on world.beforeEvents.chatSend.");
+      Logger.info("Normal chat listener registered (beforeEvents).");
       return true;
-    } catch (error) {
-      Logger.warn("Before-chat listener registration failed: " + String(error));
-    }
+    } catch (error) { Logger.warn("Before-chat registration failed: " + String(error)); }
   }
-
-  Logger.warn("Normal chat listener is unavailable; the registered /world command is the conversation route.");
+  Logger.warn("Normal chat event unavailable; use /world <your message>.");
   return false;
 }

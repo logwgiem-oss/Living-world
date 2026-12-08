@@ -50,7 +50,7 @@ export function handleConversation(player, message) {
   updateMood(profile, getWorldState().mood);
 
   if (decision.kind === "action") {
-    const result = requestAction(player, profile, decision.action);
+    const result = requestAction(player, profile, decision.action, decision.options);
     tellPlayer(player, result.message);
     remember(
       player,

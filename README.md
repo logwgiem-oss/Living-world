@@ -1,5 +1,15 @@
 # Living World
 
+## What changed in 1.0.20
+
+- Built on the existing main-branch implementation; the pack header UUID and module UUIDs are preserved so existing world dynamic-property memory remains associated with the same pack identity.
+- Autonomous speech now uses a configurable 60-second per-player cooldown and draws from observed activity, remembered facts, recent memories, dimension and the world decision history.
+- Autonomous environment decisions now use a persistent per-world cooldown and are recorded in the world's decision history. The mind waits for suitable time-of-day conditions instead of choosing arbitrary changes on every check.
+- Per-world memory now retains a bounded decision history and autonomous observation discoveries, alongside existing events and discoveries.
+- No player-killing action or hostile-mob attack has been added.
+
+Runtime testing in Minecraft Education Edition has not been performed from this repository workflow. The changes preserve the existing stable API dependency and existing command registration rather than replacing the chat system.
+
 A JavaScript-only Minecraft Education / Bedrock behaviour pack. No external AI service is used.
 
 ## Talk to Living World

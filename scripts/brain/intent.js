@@ -1,6 +1,7 @@
 import {parseLanguage} from "./language.js";
 
 const ACTIONS = [
+  ["give_diamonds", ["give me diamonds","give me a diamond","give diamonds","i want diamonds","can i have diamonds","get me diamonds","bring me diamonds","i need diamonds","give me diamond"]],
   ["give_food", ["give me food","give me bread","can i have food","im hungry","i am hungry","could i have bread","feed me"]],
   ["heal_self", ["heal me","i need healing","restore my health","give me health"]],
   ["set_day", ["make it day","set the time to day","turn it to daytime","bring the sun up","make it morning","set time day","time day"]],
@@ -32,6 +33,8 @@ export function detectIntent(message) {
   for (const [action, phrases] of ACTIONS) {
     if (phrases.some(phrase => text.includes(phrase))) return {type:"action",action,parsed};
   }
+  const itemMatch = text.match(/^(?:please )?(?:give|bring|get) me (?:some )?(diamonds?|diamond ore)(?: please)?$/);
+  if (itemMatch) return {type:"action",action:"give_diamonds",parsed};
   for (const type of ["greeting","thanks","goodbye","help"]) {
     if (parsed[type]) return {type,parsed};
   }

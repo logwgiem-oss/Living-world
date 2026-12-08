@@ -4,18 +4,18 @@ Self-contained JavaScript intelligence for Minecraft Education / Bedrock. No ext
 
 ## Talk to Living World
 
-Use the custom chat command:
+Use the namespaced custom command:
 
 ```text
-/world hello
-/world what do you remember about me
-/world make it daytime
-/world give me some food
+/livingworld:world hello
+/livingworld:world what do you remember about me
+/livingworld:world make it daytime
+/livingworld:world give me some food
 ```
 
-The command is registered as `livingworld:world`. Minecraft's custom-command system provides the short chat alias `/world` as well as the namespaced form. The message is passed into the same conversation engine used by the normal chat listener.
+Minecraft requires custom script commands to include a namespace, so this pack registers `/livingworld:world`, not the unnamespaced `/world`. The command uses up to eight short word parameters and passes them to the conversation engine. Normal chat is also handled when the runtime exposes the chat-send event.
 
-The command currently accepts up to eight space-separated words because Bedrock custom commands have an eight-parameter limit. Keep `/world` requests concise; ordinary chat remains available when the runtime exposes the chat-send event. The pack also listens for ordinary chat through `world.afterEvents.chatSend` or `world.beforeEvents.chatSend` when the installed runtime exposes those events.
+The command API requires `@minecraft/server` 2.1.0 or newer. This release declares stable version 2.1.0 in the manifest.
 
 ## Autonomous speech
 
@@ -29,6 +29,6 @@ This is scripted intelligence, not a trained language model. It does not underst
 
 ## Install and test
 
-Import the behaviour pack into Minecraft Education and activate it in a test world. The current manifest targets `@minecraft/server` `2.0.0-beta`; the user's Education installation must expose that module version for this build to load. Actual runtime compatibility still needs to be confirmed in the target world. Check the Content Log if the pack reports an import, module, or script error.
+Import the behaviour pack into Minecraft Education and activate it in a test world. The current manifest targets stable `@minecraft/server` `2.1.0`; the Education installation must expose that module version for this build to load. Actual runtime compatibility still needs to be confirmed in the target world. Check the Content Log if the pack reports an import, module, or script error.
 
 The fog action requires the configured resource-pack fog identifier. Test changes in a copy of your world.

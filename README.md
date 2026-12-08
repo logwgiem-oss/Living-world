@@ -12,6 +12,9 @@ Use the short chat alias:
 /world make it daytime
 /world give me some food
 /world give me diamonds
+/world give me 64 oak planks
+/world find the nearest village
+/world surprise me with a prank
 ```
 
 Minecraft requires the registered custom command to have a namespace (`livingworld:world`), and Bedrock also exposes its short chat alias as `/world`. The command uses up to eight short word parameters and passes them to the conversation engine. The namespaced form `/livingworld:world` is also available. Normal chat is also handled when the runtime exposes the chat-send event.
@@ -24,9 +27,9 @@ Living World can also start conversations without being prompted. Its autonomy s
 
 ## What it can do
 
-The conversation engine recognises implemented language patterns and supported requests such as diamonds, food, healing, time, weather, fog, player game mode, difficulty and Keep Inventory. A diamond request currently grants eight diamonds. It can remember selected player-provided facts, track interactions and respond according to its current rules and relationship state.
+The intent system now parses general item requests into Minecraft item identifiers and bounded amounts, supports structure searches through Bedrock's locate command, and includes harmless surprise actions. Examples include asking for diamonds, a stack of oak planks, or the nearest village. The exact item or structure still has to be a valid identifier supported by the active Minecraft version. It can remember selected player-provided facts, track interactions and respond according to its current rules and relationship state.
 
-This is scripted intelligence, not a trained language model. It does not understand every possible sentence, and it cannot safely or reliably perform every possible Minecraft action. Requests are limited to actions explicitly implemented in the action registry and checked by the world rules.
+This is still local scripted intelligence, not a trained language model. It interprets common natural-language request patterns and turns validated requests into supported Minecraft actions; it does not understand every possible sentence or have unrestricted control over every game system. Requests are limited to actions explicitly implemented in the action registry and checked by the world rules.
 
 ## Install and test
 

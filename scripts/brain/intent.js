@@ -31,7 +31,7 @@ function resolveItem(name){
   try{return ItemTypes.get(id)?.id||null;}catch{return null;}
 }
 function detectItem(text){
-  const patterns=[/\b(?:(?:could|can|would) you )?(?:please )?(?:give|bring|get|spawn) me (?:a stack of |some |a |an |one )?(?:about )?(\d{1,4}\s+)?([a-z][a-z0-9 _:-]{0,50}?)(?: please)?$/,/\b(?:i need|i want|i would like|i'd like|can i have) (?:a stack of |some |a |an )?(\d{1,4}\s+)?([a-z][a-z0-9 _:-]{0,50}?)(?: please)?$/];
+  const patterns=[/\b(?:(?:could|can|would) you )?(?:please )?(?:give|bring|get|spawn|drop|fetch) me (?:a stack of |some |a |an |one )?(?:about )?(\d{1,4}\s+)?([a-z][a-z0-9 _:-]{0,50}?)(?: please)?$/,/\b(?:i need|i want|i would like|i'd like|can i have|could i have|i could use|im after|i'm after) (?:a stack of |some |a |an )?(\d{1,4}\s+)?([a-z][a-z0-9 _:-]{0,50}?)(?: please)?$/];
   let m=null;for(const p of patterns){m=text.match(p);if(m)break;}if(!m)return null;
   const itemId=resolveItem(m[2].trim().replace(/\s+/g," "));if(!itemId)return null;
   return{type:"action",action:"give_item",itemId,count:/\ba stack of\b/.test(text)?64:Math.max(1,Math.min(64,Number((m[1]||"1").trim())||1))};
@@ -41,9 +41,28 @@ function detectStructure(text){
   for(const [phrase,id] of STRUCTURES)if(text.includes(phrase))return{type:"action",action:"locate_structure",structure:id,structureName:phrase};
   return null;
 }
+
+function detectParaphrase(text){
+ const rules=[
+  ["set_night",/\b(?:its getting dark|it's getting dark|the sun is going down|sunset time|make things darker|bring on the night|skip to night|night has fallen|i want it to be dark)\b/],
+  ["set_day",/\b(?:im sick of the dark|i'm sick of the dark|bring back daylight|skip to morning|make it brighter outside|let the sun out|i want daylight)\b/],
+  ["weather_clear",/\b(?:im fed up with rain|i'm fed up with rain|the rain is annoying|give us blue skies|i want it dry|make the clouds go away)\b/],
+  ["weather_rain",/\b(?:the crops need water|we need a shower|bring some showers|let it pour|i want rainy weather)\b/],
+  ["weather_thunder",/\b(?:make the sky rumble|bring the thunder|give us a proper storm|i want lightning)\b/],
+  ["heal_self",/\b(?:sort my health out|patch me up|help me recover|im nearly dead|i'm nearly dead|im hurt|i'm hurt|top my health up)\b/],
+  ["give_food",/\b(?:sort me out with food|i need a snack|im running on empty|i'm running on empty|fill my hunger|got anything to eat)\b/],
+  ["mode_creative",/\b(?:let me build without limits|i want unlimited building|give me flying mode|i need to fly|switch me to building mode)\b/],
+  ["mode_survival",/\b(?:put the challenge back|back to normal mode|lets play properly|let's play properly|turn the challenge back on)\b/],
+  ["keep_inventory_on",/\b(?:dont make me lose my inventory|don't make me lose my inventory|save my stuff on death|keep my belongings safe)\b/]
+ ];
+ for(const [action,pattern] of rules)if(pattern.test(text))return{type:"action",action};
+ return null;
+}
+
 function detectSingle(text){
   const command=text.match(/^(?:please )?(?:run|execute) (?:the )?(?:minecraft )?command\s*:?\s*(.+)$/i);
   if(command)return{type:"action",action:"run_safe_command",command:command[1].trim()};
+  const paraphrase=detectParaphrase(text);if(paraphrase)return paraphrase;
   const item=detectItem(text);if(item)return item;
   const structure=detectStructure(text);if(structure)return structure;
   for(const [action,pattern] of FIXED)if(pattern.test(text))return{type:"action",action};

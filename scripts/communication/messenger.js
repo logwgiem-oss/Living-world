@@ -1,3 +1,0 @@
-import {world} from "@minecraft/server";import {CONFIG} from "../config.js";export const tellPlayer=(p,m)=>p.sendMessage(CONFIG.prefix+m);export const tellWorld=m=>world.sendMessage(CONFIG.prefix+m);
-export function showTitle(p,t,sub=""){try{p.onScreenDisplay.setTitle(t,{subtitle:sub,fadeInDuration:10,stayDuration:50,fadeOutDuration:15});}catch{tellPlayer(p,t+" "+sub);}}
-export function showActionBar(p,m){try{p.onScreenDisplay.setActionBar(m);}catch{}}

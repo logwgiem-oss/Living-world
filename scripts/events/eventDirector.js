@@ -1,3 +1,0 @@
-import {pick} from "../core/utils.js";import {getWorldState,saveWorldState} from "../memory/worldMemory.js";import {tellWorld} from "../communication/messenger.js";
-const EVENTS=[["calm","The world grows quiet. Listen to the sounds around you.","peaceful"],["wonder","I wonder what discoveries wait beyond familiar paths.","curious"],["watch","I have noticed new activity. I will be watching.","watchful"],["dawn","A new day brings new opportunities. Make something worth remembering.","hopeful"]];
-export function startEvent(){const [id,line,mood]=pick(EVENTS),s=getWorldState();s.mood=mood;s.lastEventAt=Date.now();s.events.push({id,text:line,at:Date.now()});saveWorldState(s);tellWorld(line);return id;}

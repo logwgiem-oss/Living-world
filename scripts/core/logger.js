@@ -1,2 +1,0 @@
-import {CONFIG} from "../config.js";
-export const Logger={info:m=>console.warn("[LivingWorld] "+m),debug:m=>{if(CONFIG.debug)console.warn("[LivingWorld:debug] "+m);},warn:m=>console.warn("[LivingWorld:warning] "+m),error:(m,e)=>{console.error("[LivingWorld:error] "+m);if(e)console.error(String(e));}};

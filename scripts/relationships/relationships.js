@@ -1,3 +1,0 @@
-import {clamp} from "../core/utils.js";import {saveProfile} from "../memory/playerMemory.js";
-export function adjustTrust(player,p,n,reason="interaction"){p.trust=clamp(p.trust+n,0,100);p.lastTrustReason=reason;saveProfile(player,p);return p.trust;}
-export function relationship(p){return p.trust>=90?"closest ally":p.trust>=75?"trusted friend":p.trust>=55?"friend":p.trust>=35?"acquaintance":p.trust>=15?"stranger":"distrusted";}

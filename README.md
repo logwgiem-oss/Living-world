@@ -1,0 +1,58 @@
+# Living World
+
+## What changed in 1.0.21
+
+- Added a guarded natural-language command bridge for a wider range of Minecraft commands: time, weather, difficulty, game mode, gamerules, item grants, effects, structure/biome locating, self-teleport, spawnpoint, XP, titles, chat and visual/audio feedback.
+- Commands are checked against a safe command grammar before execution; chained commands and destructive or administrative command families are rejected. This is not unrestricted execution of every command.
+
+## What changed in 1.0.20
+
+- Built on the existing main-branch implementation; the pack header UUID and module UUIDs are preserved so existing world dynamic-property memory remains associated with the same pack identity.
+- Autonomous speech now uses a configurable 60-second per-player cooldown and draws from observed activity, remembered facts, recent memories, dimension and the world decision history.
+- Autonomous environment decisions now use a persistent per-world cooldown and are recorded in the world's decision history. The mind waits for suitable time-of-day conditions instead of choosing arbitrary changes on every check.
+- Per-world memory now retains a bounded decision history and autonomous observation discoveries, alongside existing events and discoveries.
+- No player-killing action or hostile-mob attack has been added.
+
+Runtime testing in Minecraft Education Edition has not been performed from this repository workflow. The changes preserve the existing stable API dependency and existing command registration rather than replacing the chat system.
+
+A JavaScript-only Minecraft Education / Bedrock behaviour pack. No external AI service is used.
+
+## Talk to Living World
+
+Use the working chat command:
+
+```text
+/world hello
+/world what do you remember about me
+/world make it daytime
+/world give me some food
+/world find the nearest village
+```
+
+The command API requires `@minecraft/server` 2.1.0 or newer. Normal chat is also handled when the runtime exposes the chat-send event.
+
+## What changed in 1.0.19
+
+- Added chained action planning for requests joined with “and” or “then”, executing validated actions in sequence and stopping when an action is refused or fails.
+- Rotated all three manifest UUIDs and incremented the pack version to 1.0.19.
+
+## What changed in 1.0.18
+
+- Replaced the normal canned-response lists with a procedural response composer. It builds new sentences from the player's message, mood, recorded facts, recent memories and world observations.
+- The world now checks in more frequently, with a per-player cooldown to reduce message spam.
+- The world can independently create personal quests to place blocks, break blocks or use items, then track progress from recorded player activity and announce completion.
+- Quest records are retained in world storage and player profiles.
+- Existing supported world actions and the `/world` command remain in place.
+- All three manifest UUIDs were rotated and the pack version was incremented.
+
+## Important limitation
+
+This is locally generated, rule-based JavaScript intelligence, not a trained large language model. It constructs fresh combinations of language from context and memory, but it cannot reason or write with the open-ended ability of ChatGPT. No external AI service or internet connection is used by the pack.
+
+## Safety and control
+
+World changes remain restricted to the validated action registry. The pack routes supported command text through a guarded command bridge; unsupported or destructive commands are rejected. It does not implement player-killing or lethal punishment. Non-lethal atmosphere, quests, weather and supported game-mode changes can be expanded separately.
+
+## Test
+
+Import the updated behaviour pack into a copy of your Education world. Confirm the manifest dependency is supported by your Education installation, then check the Content Log for script errors. Runtime behaviour has not been tested inside your Minecraft installation.

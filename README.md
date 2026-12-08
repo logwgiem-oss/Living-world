@@ -1,5 +1,13 @@
 # Living World
 
+## What changed in 1.0.24
+
+- Reduced repeated dialogue by comparing candidate replies and opening lines against the last eight world messages in the current player session.
+- Removed the generic stack of spooky filler phrases; replies now draw more directly on the player's topic, remembered facts and latest world event.
+- Personal memory questions now report stored facts when available instead of returning the same vague line.
+- Preserved the existing pack UUIDs so saved world memory is not intentionally reset.
+
+
 ## What changed in 1.0.23
 
 - Added more natural-language paraphrases for common time, weather, healing, food and game-mode requests.

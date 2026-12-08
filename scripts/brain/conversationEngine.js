@@ -46,7 +46,7 @@ export function handleConversation(player,message){
   if(intent.type==="greeting")adjustTrust(player,profile,1,"greeting");
   if(intent.type==="thanks")adjustTrust(player,profile,1,"gratitude");
   const line=respond(decision.key,{player,profile,message,intent,recentMessages:session.messages.slice(-8),worldState:getWorldState()});
-  const spoken=voice(intent.type==="greeting"?player.name+", "+line:line,profile);
+  const spoken=voice(intent.type==="greeting"?player.name+", "+line:line,profile,session.messages.slice(-8));
   tellPlayer(player,spoken);addContext(player.id,"world",spoken,tick);
   updateWorldQuest(player);
   if(!profile.worldQuest||profile.worldQuest.status!=="active")createWorldQuest(player);

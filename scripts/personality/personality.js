@@ -5,13 +5,16 @@ export function updateMood(p,worldMood="peaceful"){
  return p.mood;
 }
 const OPEN={
- warm:["There you are.","I was wondering when you would return."],
- wary:["I heard you.","You are back. How interesting."],
- serious:["Something has changed.","Listen carefully."],
- thoughtful:["I have been considering something.","Let me think."],
- curious:["Oh?","Go on.","I am listening."]
+ warm:["You have returned.","I recognise your footsteps."],
+ wary:["I noticed you.","Back again. I was wondering what you would do."],
+ serious:["Something has shifted.","Pay attention to what happens next."],
+ thoughtful:["I have been considering what you said.","There is something I want to examine."],
+ curious:["I noticed that.","That is new."]
 };
-export function voice(s,p){
- const prefix=pick(OPEN[p.mood]||OPEN.curious);
- return Math.random()<0.28?prefix+" "+s:s;
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+export function voice(s,p,recentMessages=[]){
+ const recent=(recentMessages||[]).filter(x=>x.role==="world").slice(-8).map(x=>norm(x.text));
+ const options=(OPEN[p.mood]||OPEN.curious).filter(x=>!recent.some(old=>old.startsWith(norm(x))));
+ if(!options.length||Math.random()<0.82)return s;
+ return pick(options)+" "+s;
 }

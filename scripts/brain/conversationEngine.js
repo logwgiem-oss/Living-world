@@ -19,7 +19,7 @@ function learn(player,profile,message){
 function runActionPlan(player,profile,actions){
   const results=[];
   for(const item of actions){
-    const result=requestAction(player,profile,item.action,{itemId:item.itemId,count:item.count,structure:item.structure,structureName:item.structureName});
+    const result=requestAction(player,profile,item.action,{itemId:item.itemId,count:item.count,structure:item.structure,structureName:item.structureName,command:item.command});
     results.push((result.ok?"Done: ":"Refused: ")+result.message);
     if(!result.ok)break;
   }
@@ -40,7 +40,7 @@ export function handleConversation(player,message){
   }
   session.lastReply=tick;
   if(intent.type==="question"||intent.type==="conversation"){
-    const topic=topicOf(intent.parsed);profile.topics=profile.topics||[];profile.topics.push(topic);profile.topics=profile.topics.slice(-10);session.lastTopic=topic;
+    const topic=topicOf(intent.parsed);profile.topics=profile.topics||[];if(topic&&profile.topics[profile.topics.length-1]!==topic)profile.topics.push(topic);profile.topics=profile.topics.slice(-10);session.lastTopic=topic;
     remember(player,profile,"Discussed "+topic,"topic",1);
   }
   if(intent.type==="greeting")adjustTrust(player,profile,1,"greeting");

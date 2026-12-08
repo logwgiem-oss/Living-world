@@ -1,5 +1,6 @@
 import {ItemTypes} from "@minecraft/server";
 import {Logger} from "../core/logger.js";
+import {executeMinecraftCommand} from "./commandExecutor.js";
 const A = {
   give_food:p=>p.runCommand("give @s bread 3"),
   give_torches:p=>p.runCommand("give @s torch 16"),
@@ -31,6 +32,7 @@ function failed(result) {
 export function execute(action,player,options={}) {
   try {
     let result,message;
+    if(action==="minecraft_command")return executeMinecraftCommand(player,options.command);
     if(action==="give_item"){
       const id=String(options.itemId||"").toLowerCase();
       const count=Math.max(1,Math.min(64,Math.floor(Number(options.count)||1)));

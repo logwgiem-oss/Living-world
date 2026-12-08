@@ -1,0 +1,46 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Living World AI Runtime Test",
+    "description": "Standalone compatibility probe for local AI inference in Minecraft Education",
+    "uuid": "d4e87a31-5b62-4c90-8f13-2a7d6e9b104c",
+    "version": [
+      1,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "8b2f6d40-1c93-47a5-ae28-5f7093c1d624",
+      "version": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "f1a5c8d2-739e-4b60-9d14-6c2e8a5073bf",
+      "version": [
+        1,
+        0,
+        1
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    }
+  ]
+}

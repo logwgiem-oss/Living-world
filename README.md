@@ -2,32 +2,29 @@
 
 A JavaScript-only Minecraft Education / Bedrock behaviour pack. No external AI service is used.
 
-## Offline text generation — 1.0.20 branch
+## Test commands
 
-The pack now includes \`scripts/brain/textModel.js\`, a bundled statistical trigram language model. It builds next-token transition probabilities from an embedded dialogue corpus and the current world's saved facts, memories, topics and recorded events. It then samples the next token repeatedly to compose a reply. It does not select a complete prewritten response or use sentence templates.
+After activating the behavior pack in a world, try:
 
-This is a small statistical language model, not a neural transformer. Its vocabulary, grammar and reasoning are limited by its compact training corpus. It can produce new combinations of words, but may sometimes be repetitive or incoherent. The corpus and transition table are generated locally in JavaScript at runtime; no model download, network connection, Beta API, \`eval\` or \`script_eval\` is required.
+```text
+/livingworld:world hello
+/scriptevent livingworld:chat hello
+/livingworld:world what have you noticed
+/livingworld:world create a quest
+```
 
-The existing deterministic personal-record answers (such as the player's stored name, activity counters and trust score) remain direct database lookups. General conversation is generated token by token.
+The script-event command is the stable chat fallback. Ordinary chat interception is optional because the chat-send event is pre-release in the Script API.
+
+The older `!world` chat shortcut works only when the chat-send event is available. The command namespace in this build is `livingworld:world`, not `/world`.
 
 ## Compatibility
 
-The manifest retains \`@minecraft/server\` 2.1.0 and the existing stable-API target. The existing \`/world\` command is preserved. This branch has not yet been tested inside Minecraft Education V26.33.
+Manifest dependency: `@minecraft/server` 2.0.0, minimum engine version 1.21.90. The add-on has not yet been verified in-game on Minecraft Education V26.33. If the pack imports but does not respond, enable Content Log GUI and Content Log File under Settings > Creator, re-enter the world, and inspect the first scripting error.
 
-## Test
+## Offline conversation model
 
-Import the behaviour pack into a copy of your Education world. Try:
-
-\`\`\`text
-/world tell me what you think about this place
-/world what should I do next
-/world describe what you have noticed
-/world I have been building a house near the river
-/world what do you think of that
-\`\`\`
-
-Check the Content Log for script errors. Generated text quality is experimental.
+The pack includes a bundled statistical trigram language model in `scripts/brain/textModel.js`. It is not a neural transformer. Its vocabulary, grammar and reasoning are limited by its compact training corpus. No external model download or network connection is used.
 
 ## Safety and control
 
-World changes remain restricted to the validated action registry. The pack does not execute arbitrary text as a Minecraft command and does not implement player-killing or lethal punishment.
+World changes remain restricted to the validated action registry and command bridge. Player-killing commands are blocked.

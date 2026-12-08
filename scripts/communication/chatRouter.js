@@ -25,7 +25,6 @@ function handle(player, rawMessage) {
 function registerWorldCommand() {
   system.beforeEvents.startup.subscribe((init) => {
     try {
-      // Bedrock custom commands support at most 8 parameters. Reassemble them so a short free-form message reaches the brain.
       const optionalParameters = Array.from({ length: 8 }, (_, i) => ({
         name: "part" + (i + 1),
         type: CustomCommandParamType.String
@@ -43,7 +42,7 @@ function registerWorldCommand() {
         }
         const message = parts.filter(v => typeof v === "string" && v.length).join(" ").trim();
         if (!message) {
-          return { status: CustomCommandStatus.Success, message: "Try /livingworld:world hello, /livingworld:world create a quest, or /livingworld:world what do you remember?" };
+          return { status: CustomCommandStatus.Success, message: "Try /livingworld:world hello or /scriptevent livingworld:chat hello." };
         }
         system.run(() => handle(player, message));
         return { status: CustomCommandStatus.Success, message: "Living World received your message." };
@@ -57,6 +56,21 @@ function registerWorldCommand() {
 
 export function registerChat() {
   registerWorldCommand();
+
+  // Stable fallback: script events work even when chatSend is unavailable.
+  try {
+    world.afterEvents.scriptEventReceive.subscribe(event => {
+      if (event.id !== "livingworld:chat") return;
+      const player = event.sourceEntity;
+      if (player && typeof player.sendMessage === "function") {
+        system.run(() => handle(player, event.message ?? ""));
+      }
+    });
+    Logger.info("Registered /scriptevent livingworld:chat fallback.");
+  } catch (error) {
+    Logger.warn("Script-event chat fallback unavailable: " + String(error));
+  }
+
   const afterSignal = world.afterEvents?.chatSend;
   const beforeSignal = world.beforeEvents?.chatSend;
   Logger.info("Chat API probe: after=" + !!afterSignal + ", before=" + !!beforeSignal);
@@ -77,6 +91,6 @@ export function registerChat() {
       return true;
     } catch (error) { Logger.warn("Before-chat registration failed: " + String(error)); }
   }
-  Logger.warn("Normal chat event unavailable; use /livingworld:world <your message>.");
+  Logger.warn("Normal chat event unavailable; use /livingworld:world or /scriptevent livingworld:chat.");
   return false;
 }

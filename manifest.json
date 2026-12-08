@@ -3,22 +3,22 @@
   "header": {
     "name": "Living World",
     "description": "Offline world intelligence, memory, and generated conversation",
-    "uuid": "6f1c9e72-4a83-4d16-9b52-8c7e1a3f605b",
-    "version": [1, 0, 22],
+    "uuid": "c7a42e91-5d36-4b80-a17f-9e2c6d5083ba",
+    "version": [1, 0, 23],
     "min_engine_version": [1, 21, 90]
   },
   "modules": [
     {
       "type": "data",
-      "uuid": "2a8d7c41-9f63-4b25-a814-6e0d3c7f9251",
-      "version": [1, 0, 22]
+      "uuid": "9e3b6a20-7f14-4d82-b561-3c8a0e7294df",
+      "version": [1, 0, 23]
     },
     {
       "type": "script",
       "language": "javascript",
       "entry": "scripts/main.js",
-      "uuid": "b3e5a901-7c42-46d8-8f13-2a9c5e7046bd",
-      "version": [1, 0, 22]
+      "uuid": "4b8d1f63-a920-45ce-8f37-2d6a9c501e74",
+      "version": [1, 0, 23]
     }
   ],
   "dependencies": [

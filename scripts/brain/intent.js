@@ -1,3 +1,4 @@
+import {ItemTypes} from "@minecraft/server";
 import {parseLanguage} from "./language.js";
 
 const FIXED = [
@@ -12,41 +13,65 @@ const FIXED = [
   ["weather_thunder", /\b(?:make (?:a )?storm|start (?:a )?thunderstorm)\b/],
   ["mode_creative", /\b(?:put|switch|change) me (?:in|to) creative\b|\bmake me creative\b/],
   ["mode_survival", /\b(?:put|switch|change) me (?:in|to) survival\b|\bmake me survival\b/],
-  ["mode_adventure", /\b(?:put|switch|change) me (?:in|to) adventure\b/]
+  ["mode_adventure", /\b(?:put|switch|change) me (?:in|to) adventure\b/],
+  ["difficulty_peaceful", /\b(?:set|change) (?:the )?difficulty to peaceful\b/],
+  ["difficulty_easy", /\b(?:set|change) (?:the )?difficulty to easy\b/],
+  ["difficulty_normal", /\b(?:set|change) (?:the )?difficulty to normal\b/],
+  ["difficulty_hard", /\b(?:set|change) (?:the )?difficulty to hard\b/],
+  ["keep_inventory_on", /\b(?:turn|switch) on keep inventory\b|\bkeep inventory on\b/],
+  ["keep_inventory_off", /\b(?:turn|switch) off keep inventory\b|\bkeep inventory off\b/]
 ];
 
 const ITEM_ALIASES = {
   diamonds:"diamond", diamond:"diamond", "diamond ore":"diamond_ore",
-  "emeralds":"emerald", "gold":"gold_ingot", "iron":"iron_ingot",
-  "netherite":"netherite_ingot", "wood":"oak_planks", "planks":"oak_planks",
-  "arrows":"arrow", " xp":"experience_bottle"
+  emeralds:"emerald", gold:"gold_ingot", iron:"iron_ingot",
+  netherite:"netherite_ingot", wood:"oak_planks", planks:"oak_planks",
+  arrows:"arrow", xp:"experience_bottle"
 };
+
 const STRUCTURES = [
-  ["ancient city","ancient_city"],["woodland mansion","mansion"],["pillager outpost","pillager_outpost"],
-  ["ocean monument","monument"],["buried treasure","buried_treasure"],["shipwreck","shipwreck"],
-  ["stronghold","stronghold"],["village","village"],["trial chambers","trial_chambers"],
-  ["trial chamber","trial_chambers"],["desert temple","temple"],["jungle temple","temple"],
-  ["nether fortress","fortress"],["bastion","bastion_remnant"],["mineshaft","mineshaft"],
-  ["ruined portal","ruined_portal"],["igloo","igloo"],["witch hut","swamp_hut"]
+  ["ancient city","ancient_city"],["woodland mansion","mansion"],
+  ["pillager outpost","pillager_outpost"],["ocean monument","monument"],
+  ["buried treasure","buried_treasure"],["shipwreck","shipwreck"],
+  ["stronghold","stronghold"],["village","village"],
+  ["trial chambers","trial_chambers"],["trial chamber","trial_chambers"],
+  ["desert temple","temple"],["jungle temple","temple"],
+  ["nether fortress","fortress"],["bastion","bastion_remnant"],
+  ["mineshaft","mineshaft"],["ruined portal","ruined_portal"],
+  ["igloo","igloo"],["witch hut","swamp_hut"]
 ];
 
+function resolveItem(name) {
+  const cleaned = name.trim().toLowerCase().replace(/\s+/g," ");
+  const alias = ITEM_ALIASES[cleaned] || cleaned;
+  const id = alias.includes(":") ? alias : "minecraft:" + alias.replace(/[ -]+/g,"_");
+  try {
+    const found = ItemTypes.get(id);
+    return found?.id || null;
+  } catch { return null; }
+}
+
 function detectItem(text) {
-  const m=text.match(/\b(?:(?:could|can|would) you )?(?:please )?(?:give|bring|get|find|spawn|make) me (?:a stack of |some |a |an |one )?(?:about )?(\d{1,4}\s+)?([a-z][a-z0-9 _-]{1,40}?)(?: please)?$/)
-    || text.match(/\b(?:i need|i want|i would like|i'd like|can i have) (?:some |a |an )?(\d{1,4}\s+)?([a-z][a-z0-9 _-]{1,40}?)(?: please)?$/);
-  if(!m)return null;
-  let name=m[2].trim().replace(/\s+/g," ");
-  if(["food","help","healing","health","something"].includes(name))return null;
-  name=ITEM_ALIASES[name]||name;
-  const id=name.includes(":")?name:"minecraft:"+name.toLowerCase().replace(/[ -]+/g,"_");
-  if(!/^[a-z0-9_]+:[a-z0-9_]+$/.test(id))return null;
-  return {type:"action",action:"give_item",itemId:id,count:Math.max(1,Math.min(64,Number((m[1]||"1").trim())||1))};
+  const patterns = [
+    /\b(?:(?:could|can|would) you )?(?:please )?(?:give|bring|get|spawn) me (?:a stack of |some |a |an |one )?(?:about )?(\d{1,4}\s+)?([a-z][a-z0-9 _:-]{0,50}?)(?: please)?$/,
+    /\b(?:i need|i want|i would like|i'd like|can i have) (?:a stack of |some |a |an )?(\d{1,4}\s+)?([a-z][a-z0-9 _:-]{0,50}?)(?: please)?$/
+  ];
+  let match=null;
+  for (const pattern of patterns) { match=text.match(pattern); if(match)break; }
+  if(!match)return null;
+  const rawName=match[2].trim().replace(/\s+/g," ");
+  const itemId=resolveItem(rawName);
+  if(!itemId)return null;
+  const stackRequested=/\ba stack of\b/.test(text);
+  const count=stackRequested?64:Math.max(1,Math.min(64,Number((match[1]||"1").trim())||1));
+  return {type:"action",action:"give_item",itemId,count};
 }
 
 function detectStructure(text) {
   if(!/\b(find|locate|where is|take me to|show me)\b/.test(text))return null;
-  for(const [phrase,id] of STRUCTURES) if(text.includes(phrase))return {type:"action",action:"locate_structure",structure:id,structureName:phrase};
-  const m=text.match(/\b(?:find|locate) (?:the )?([a-z ]{3,30})\b/);
-  if(m)return {type:"action",action:"locate_structure",structure:m[1].trim().replace(/\s+/g,"_"),structureName:m[1].trim()};
+  for(const [phrase,id] of STRUCTURES) {
+    if(text.includes(phrase))return {type:"action",action:"locate_structure",structure:id,structureName:phrase};
+  }
   return null;
 }
 

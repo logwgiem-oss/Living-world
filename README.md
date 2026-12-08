@@ -1,14 +1,11 @@
-# Living World — test build
+# Living World — integrated reasoning build
 
-This build targets Minecraft Education / Bedrock with `@minecraft/server` 2.0.0.
+Local Minecraft Bedrock behavior-pack prototype. It observes players, stores separate history in each saved world, speaks, remembers facts, forms changing opinions, creates and tracks quests, changes selected world conditions, and can refuse requests.
 
-## Test
-1. Import the mcpack and activate the Behavior Pack in a test world.
-2. Enter the world. You should see a world-awake startup message and a personal greeting.
-3. Try `/livingworld:world hello` or `/scriptevent livingworld:chat hello`.
-4. If startup fails, enable Content Log GUI and Content Log File in Settings > Creator and send the first error.
+Import the mcpack, activate the Behavior Pack in a new test world, then use /livingworld:world hello or /scriptevent livingworld:chat hello if normal chat interception is unavailable. Use !world help for in-game commands.
 
-## Important status
-This update fixes Script API v2 initialisation timing: command registration happens during startup, while world-dependent systems wait for `world.afterEvents.worldLoad`. Existing players are greeted after worldLoad as well as players who spawn later.
+Implemented: Script API v2 startup sequencing; player profiles and activity tracking; per-world mood, personality baseline, laws, events, discoveries and decisions; offline symbolic reasoning grounded in saved records; autonomous observations and speech; quests; natural-language action parsing and Minecraft command bridge. The no-kill restriction remains.
 
-The current conversation engine is still a scripted/statistical prototype, not the neural offline AI originally requested. The full autonomous world intelligence, bundled model integration, and isolated per-world memory still need proper implementation and device testing. No in-game test has been run from this development environment.
+Important limitation: this build does not contain a neural language model. It uses an offline symbolic/rule-based reasoning engine. A real neural model needs a compatible inference runtime, bundled weights and performance testing on Windows and iPhone. The candidate runtime previously investigated depends on Beta APIs and script evaluation, so compatibility with stable Education V26.33 cannot be claimed.
+
+No player-killing action or hostile mob ambush is implemented. Creative-to-Survival intervention is rare and can be disabled with allowCreativeIntrusion in scripts/config.js. This source has not been tested in Minecraft from this environment; test in a disposable world and inspect Settings > Creator > Content Log if anything fails.

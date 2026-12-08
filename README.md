@@ -2,42 +2,31 @@
 
 A JavaScript-only Minecraft Education / Bedrock behaviour pack. No external AI service is used.
 
+## Native AI foundation — 1.0.20
+
+This branch adds a deterministic, offline symbolic reasoning core in `scripts/brain/reasoningCore.js`. It classifies common conversational intents and forms answers from player facts, memory, relationship state, world mood, time/weather observations and recent context. The response engine uses it for high-confidence topics and retains the existing fallback for less certain messages.
+
+This is a first native reasoning layer, not a trained neural language model. It does not have open-ended language understanding. The architecture is deliberately compatible with ordinary JavaScript and the existing stable `@minecraft/server` 2.1.0 dependency: no Beta API, `script_eval`, external service or network access is added.
+
 ## Talk to Living World
 
 Use the working chat command:
 
 ```text
 /world hello
+/world who are you
+/world how are you
+/world what is happening in this world
 /world what do you remember about me
 /world make it daytime
-/world give me some food
-/world find the nearest village
 ```
 
 The command API requires `@minecraft/server` 2.1.0 or newer. Normal chat is also handled when the runtime exposes the chat-send event.
 
-## What changed in 1.0.19
+## Compatibility and testing
 
-- Added chained action planning for requests joined with “and” or “then”, executing validated actions in sequence and stopping when an action is refused or fails.
-- Rotated all three manifest UUIDs and incremented the pack version to 1.0.19.
-
-## What changed in 1.0.18
-
-- Replaced the normal canned-response lists with a procedural response composer. It builds new sentences from the player's message, mood, recorded facts, recent memories and world observations.
-- The world now checks in more frequently, with a per-player cooldown to reduce message spam.
-- The world can independently create personal quests to place blocks, break blocks or use items, then track progress from recorded player activity and announce completion.
-- Quest records are retained in world storage and player profiles.
-- Existing supported world actions and the `/world` command remain in place.
-- All three manifest UUIDs were rotated and the pack version was incremented.
-
-## Important limitation
-
-This is locally generated, rule-based JavaScript intelligence, not a trained large language model. It constructs fresh combinations of language from context and memory, but it cannot reason or write with the open-ended ability of ChatGPT. No external AI service or internet connection is used by the pack.
+The manifest retains `@minecraft/server` 2.1.0 and the existing `/world` command. Test this branch in a copy of your Education world and check the Content Log for script errors. This branch has not yet been tested inside Minecraft Education V26.33.
 
 ## Safety and control
 
-World changes remain restricted to the validated action registry. The pack does not execute arbitrary text as a Minecraft command and does not implement player-killing or lethal punishment. Non-lethal atmosphere, quests, weather and supported game-mode changes can be expanded separately.
-
-## Test
-
-Import the updated behaviour pack into a copy of your Education world. Confirm the manifest dependency is supported by your Education installation, then check the Content Log for script errors. Runtime behaviour has not been tested inside your Minecraft installation.
+World changes remain restricted to the validated action registry. The pack does not execute arbitrary text as a Minecraft command and does not implement player-killing or lethal punishment.

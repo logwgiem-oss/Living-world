@@ -6,7 +6,7 @@ export const CONFIG={
   memoryLimit:60,
   observationTicks:100,
   autonomyTicks:200,
-  eventTicks:3600,
+  eventTicks:2400,
   enableAutonomy:true,
   enableEvents:true,
   enableFogOnFirstJoin:true,

@@ -2,23 +2,23 @@
   "format_version": 2,
   "header": {
     "name": "Living World",
-    "description": "Education-compatible scripted world intelligence with validated natural chat",
-    "uuid": "9b2d6e41-83f7-4a20-bc56-1e9d7f3048a2",
-    "version": [1, 0, 17],
+    "description": "Locally generated world intelligence with autonomous quests, memory and world events",
+    "uuid": "3a7c9d12-6f84-4b21-9e53-2d8a1c705fb6",
+    "version": [1, 0, 18],
     "min_engine_version": [1, 21, 100]
   },
   "modules": [
     {
       "type": "data",
-      "uuid": "c5a81f37-2d94-46be-9a03-7f1c8d625e40",
-      "version": [1, 0, 17]
+      "uuid": "8d2f5a91-c734-4e60-a1b8-9f3d6c2057ea",
+      "version": [1, 0, 18]
     },
     {
       "type": "script",
       "language": "javascript",
       "entry": "scripts/main.js",
-      "uuid": "7e3c0a95-b142-4f68-8d21-5a9e2c704fb3",
-      "version": [1, 0, 17]
+      "uuid": "b6e1c439-0a72-45df-8c16-3f9a2d705be4",
+      "version": [1, 0, 18]
     }
   ],
   "dependencies": [

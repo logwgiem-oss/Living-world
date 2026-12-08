@@ -1,8 +1,7 @@
 import {ItemTypes} from "@minecraft/server";
 import {Logger} from "../core/logger.js";
 import {executeMinecraftCommand} from "./commandExecutor.js";
-const A = {\n  minecraft_command:p=>p.runCommand("time query daytime"),
-  give_food:p=>p.runCommand("give @s bread 3"),
+const A = {\n  give_food:p=>p.runCommand("give @s bread 3"),
   give_torches:p=>p.runCommand("give @s torch 16"),
   give_building_blocks:p=>p.runCommand("give @s oak_planks 64"),
   heal_self:p=>p.runCommand("effect @s instant_health 1 1 true"),
@@ -70,4 +69,4 @@ export function execute(action,player,options={}) {
     return{ok:false,message:"Minecraft would not allow that action here: "+String(error?.message||error)};
   }
 }
-export const actionNames=()=>Object.keys(A);
+export const actionNames=()=>[...Object.keys(A),"minecraft_command (validated command bridge)"];

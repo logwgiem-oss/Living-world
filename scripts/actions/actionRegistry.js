@@ -1,6 +1,5 @@
 import {Logger} from "../core/logger.js";
 const A = {
-  give_diamonds:p=>p.runCommand("give @s diamond 8"),
   give_food:p=>p.runCommand("give @s bread 3"),
   give_torches:p=>p.runCommand("give @s torch 16"),
   give_building_blocks:p=>p.runCommand("give @s oak_planks 64"),
@@ -25,45 +24,37 @@ const A = {
   keep_inventory_on:(_p,d)=>d.runCommand("gamerule keepinventory true"),
   keep_inventory_off:(_p,d)=>d.runCommand("gamerule keepinventory false")
 };
-const M = {
-  give_diamonds:"Eight diamonds. I heard what you asked for.",
-  give_food:"Food is yours. I have provided for you.",
-  give_torches:"Sixteen torches. I have lit a path for you.",
-  give_building_blocks:"Building materials delivered.",
-  heal_self:"Your health is restored.",
-  speed_boost:"I have changed the pace around you. Move swiftly.",
-  jump_boost:"Gravity feels lighter. Make the most of it.",
-  set_day:"The sky brightens. Day has returned.",
-  set_night:"The sun gives way to night.",
-  set_noon:"The sun reaches its highest point.",
-  set_sunset:"The horizon turns toward evening.",
-  weather_clear:"The clouds part. The weather is clear.",
-  weather_rain:"Rain falls across the world.",
-  weather_thunder:"The storm answers.",
-  world_fog:"The mist returns.",
-  mode_creative:"Creative mode. Shape the world as you wish.",
-  mode_survival:"Survival mode. The world has its rules.",
-  mode_adventure:"Adventure mode is now active.",
-  difficulty_peaceful:"The world is now peaceful.",
-  difficulty_easy:"The world grows gentler.",
-  difficulty_normal:"The world returns to its normal balance.",
-  difficulty_hard:"The world becomes more demanding.",
-  keep_inventory_on:"Your belongings will remain with you.",
-  keep_inventory_off:"The usual inventory rules now apply."
-};
-export function execute(action,player) {
-  if (!A[action]) return {ok:false,message:"That power is not available yet."};
+export function execute(action,player,options={}) {
   try {
-    const result=A[action](player,player.dimension);
-    if (result && typeof result.then==="function") {
-      result.catch(error=>Logger.error("Action failed: "+action,error));
-    } else if (result && typeof result.successCount==="number" && result.successCount===0) {
-      return {ok:false,message:"I tried that, but Minecraft reported that the command did not change anything. Check permissions and the Content Log."};
+    let result,message;
+    if(action==="give_item"){
+      const id=String(options.itemId||"");
+      const count=Math.max(1,Math.min(64,Math.floor(Number(options.count)||1)));
+      if(!/^[a-z0-9_]+:[a-z0-9_]+$/.test(id))return{ok:false,message:"I couldn't identify that item. Try its Minecraft item name."};
+      result=player.runCommand("give @s "+id+" "+count);
+      message="I have tried to give you "+count+" "+id.split(":")[1].replace(/_/g," ")+".";
+    } else if(action==="locate_structure"){
+      const id=String(options.structure||"").toLowerCase();
+      if(!/^[a-z0-9_]+$/.test(id))return{ok:false,message:"I couldn't identify that structure."};
+      result=player.runCommand("locate structure "+id);
+      message=result?.statusMessage||("I searched for the nearest "+(options.structureName||id)+". Check the coordinates in chat.");
+    } else if(action==="harmless_prank"){
+      const pranks=[
+        ()=>player.runCommand("summon chicken ~ ~ ~"),
+        ()=>player.runCommand("title @s title §dTHE WORLD IS WATCHING"),
+        ()=>player.runCommand("playsound random.orb @s ~ ~ ~ 1 0.7"),
+        ()=>player.runCommand("particle minecraft:totem_particle ~ ~1 ~")
+      ];
+      result=pranks[Math.floor(Math.random()*pranks.length)]();
+      message="A little surprise. I do enjoy keeping you guessing.";
+    } else {
+      if(!A[action])return{ok:false,message:"I have not learned how to do that yet."};
+      result=A[action](player,player.dimension);
+      message="The world has changed.";
     }
-    return {ok:true,message:M[action] || "The world has changed."};
-  } catch(error) {
-    Logger.error("Action failed: "+action,error);
-    return {ok:false,message:"I tried, but this world would not allow that change. Check the Content Log."};
-  }
+    if(result&&typeof result.then==="function")result.catch(error=>Logger.error("Action failed: "+action,error));
+    else if(result&&typeof result.successCount==="number"&&result.successCount===0)return{ok:false,message:result.statusMessage||"Minecraft rejected that action. Check permissions and the Content Log."};
+    return{ok:true,message};
+  } catch(error){Logger.error("Action failed: "+action,error);return{ok:false,message:"Minecraft would not allow that action here: "+String(error?.message||error)};}
 }
 export const actionNames=()=>Object.keys(A);

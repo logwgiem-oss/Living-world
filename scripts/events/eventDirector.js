@@ -40,6 +40,7 @@ function attemptCreativeIntrusion(players,state,now){
  try{
   target.setGameMode(GameMode.survival);
   state.lastModeShiftAt=now;
+  state.lastEventAt=now;
   state.mood="hostile";
   state.events=state.events||[];
   state.events.push({id:"creative_intrusion",text:"The World briefly took Creative mode away from "+target.name+".",at:now});

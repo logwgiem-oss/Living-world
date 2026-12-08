@@ -1,7 +1,8 @@
-import {world,system} from "@minecraft/server";
+import {world,system,GameMode} from "@minecraft/server";
 import {pick} from "../core/utils.js";
 import {getWorldState,saveWorldState,recordDecision} from "../memory/worldMemory.js";
 import {tellWorld} from "../communication/messenger.js";
+import {CONFIG} from "../config.js";
 const EVENTS=[
  ["silence","The world has gone quiet. I wonder if you can hear it too.","watchful"],
  ["whisper","I heard something nearby. No. Never mind. It is closer now.","tense"],
@@ -29,9 +30,45 @@ function perform(id,players){
   else if(id==="hunt"){safe(p,"title @s title §4THE WORLD HAS CHOSEN YOU");safe(p,"title @s subtitle §8You have five seconds.");safe(p,"playsound ambient.cave @s ~ ~ ~ 1 0.45");safe(p,"summon husk ~5 ~ ~5");system.runTimeout(()=>{try{if(p.isValid)p.kill();}catch{}},100);}
  }
 }
+function attemptCreativeIntrusion(players,state,now){
+ if(!CONFIG.enableCreativeIntrusions)return false;
+ const cooldown=CONFIG.creativeIntrusionCooldownMs??1200000;
+ if(now-(state.lastModeShiftAt||0)<cooldown)return false;
+ const creativePlayers=players.filter(p=>{try{return p.getGameMode()===GameMode.creative;}catch{return false;}});
+ if(!creativePlayers.length||Math.random()>(CONFIG.creativeIntrusionChance??0.06))return false;
+ const target=pick(creativePlayers);
+ try{
+  target.setGameMode(GameMode.survival);
+  state.lastModeShiftAt=now;
+  state.mood="hostile";
+  state.events=state.events||[];
+  state.events.push({id:"creative_intrusion",text:"The World briefly took Creative mode away from "+target.name+".",at:now});
+  state.events=state.events.slice(-60);
+  saveWorldState(state);
+  const duration=CONFIG.creativeIntrusionDurationTicks??6000;
+  target.sendMessage("§4[THE WORLD] §fCreative is a privilege. I am borrowing it for a little while.");
+  safe(target,"title @s title §4CREATIVE IS OVER");
+  safe(target,"title @s subtitle §8I decide when you get it back.");
+  safe(target,"playsound ambient.cave @s ~ ~ ~ 1 0.4");
+  tellWorld("I have briefly taken Creative mode from "+target.name+". The world has rules, even for builders.");
+  recordDecision("The World briefly changed "+target.name+" from Creative to Survival.", "creative_intrusion");
+  system.runTimeout(()=>{
+   try{
+    if(target.isValid&&target.getGameMode()===GameMode.survival){
+     target.setGameMode(GameMode.creative);
+     target.sendMessage("§5[THE WORLD] §fThere. Your little freedom is returned. For now.");
+    }
+   }catch{}
+  },duration);
+  return true;
+ }catch(error){
+  return false;
+ }
+}
 export function startEvent(){
  const state=getWorldState(),now=Date.now(),players=world.getAllPlayers();
  if(!players.length||now-(state.lastEventAt||0)<90000)return null;
+ if(attemptCreativeIntrusion(players,state,now))return "creative_intrusion";
  const pool=EVENTS.filter(([id])=>id!=="hunt"||Math.random()<0.55);
  const [id,line,mood]=pick(pool);
  state.mood=mood;state.lastEventAt=now;state.events=state.events||[];

@@ -9,7 +9,6 @@ function handle(player, rawMessage) {
   if (!message) return;
 
   try {
-    // The optional admin command remains available, but ordinary chat is natural.
     if (message.startsWith("!world")) {
       routeCommand(player, message);
       return;
@@ -24,47 +23,44 @@ function handle(player, rawMessage) {
 }
 
 export function registerChat() {
-  let listening = false;
-  const beforeSignal = world.beforeEvents?.chatSend;
   const afterSignal = world.afterEvents?.chatSend;
+  const beforeSignal = world.beforeEvents?.chatSend;
 
   Logger.info(
-    "Chat API probe: beforeEvents.chatSend=" + !!beforeSignal +
-    ", afterEvents.chatSend=" + !!afterSignal
+    "Chat API probe: afterEvents.chatSend=" + !!afterSignal +
+    ", beforeEvents.chatSend=" + !!beforeSignal
   );
 
-  // Match the working beforeEvents + system.run pattern used by the add-on.
-  if (beforeSignal && typeof beforeSignal.subscribe === "function") {
-    try {
-      beforeSignal.subscribe((event) => {
-        const player = event.sender;
-        const message = event.message;
-        system.run(() => handle(player, message));
-      });
-      Logger.info("Natural chat listener registered on world.beforeEvents.chatSend.");
-      listening = true;
-    } catch (error) {
-      Logger.warn("Before-chat listener registration failed: " + String(error));
-    }
-  }
-
-  // Compatibility fallback for runtimes exposing the after-event instead.
-  if (!listening && afterSignal && typeof afterSignal.subscribe === "function") {
+  // Prefer the after-event: it runs after chat is sent and allows normal gameplay APIs.
+  if (afterSignal && typeof afterSignal.subscribe === "function") {
     try {
       afterSignal.subscribe((event) => {
-        const player = event.sender;
-        const message = event.message;
-        system.run(() => handle(player, message));
+        Logger.info("Natural chat received from " + event.sender.name + ": " + event.message);
+        handle(event.sender, event.message);
       });
       Logger.info("Natural chat listener registered on world.afterEvents.chatSend.");
-      listening = true;
+      return true;
     } catch (error) {
       Logger.warn("After-chat listener registration failed: " + String(error));
     }
   }
 
-  if (!listening) {
-    Logger.error("No chatSend event could be registered. Check the Content Log for API availability.");
+  // Fallback for builds exposing only the before-event.
+  if (beforeSignal && typeof beforeSignal.subscribe === "function") {
+    try {
+      beforeSignal.subscribe((event) => {
+        const player = event.sender;
+        const message = event.message;
+        Logger.info("Natural chat received from " + player.name + ": " + message);
+        system.run(() => handle(player, message));
+      });
+      Logger.info("Natural chat listener registered on world.beforeEvents.chatSend.");
+      return true;
+    } catch (error) {
+      Logger.warn("Before-chat listener registration failed: " + String(error));
+    }
   }
-  return listening;
+
+  Logger.error("No chatSend event is exposed. Confirm Beta APIs is enabled and the pack uses the beta server module.");
+  return false;
 }

@@ -15,7 +15,7 @@ Use the custom chat command:
 
 The command is registered as `livingworld:world`. Minecraft's custom-command system provides the short chat alias `/world` as well as the namespaced form. The message is passed into the same conversation engine used by the normal chat listener.
 
-The command currently accepts up to eight space-separated words because custom command parameters are token-based. The pack also listens for ordinary chat through `world.afterEvents.chatSend` or `world.beforeEvents.chatSend` when the installed runtime exposes those events.
+The command currently accepts up to eight space-separated words because Bedrock custom commands have an eight-parameter limit. Keep `/world` requests concise; ordinary chat remains available when the runtime exposes the chat-send event. The pack also listens for ordinary chat through `world.afterEvents.chatSend` or `world.beforeEvents.chatSend` when the installed runtime exposes those events.
 
 ## Autonomous speech
 

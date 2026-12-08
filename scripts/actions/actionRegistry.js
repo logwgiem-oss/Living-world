@@ -54,6 +54,10 @@ function validateSafeCommand(raw){
   if((m=command.match(/^title @s (title|subtitle|actionbar) ([a-zA-Z0-9 .,!?'-]{1,80})$/i)))return "title @s "+m[1].toLowerCase()+" "+m[2];
   if((m=command.match(/^say ([a-zA-Z0-9 .,!?'-]{1,100})$/i)))return "say "+m[1];
   if((m=command.match(/^me ([a-zA-Z0-9 .,!?'-]{1,100})$/i)))return "me "+m[1];
+  if((m=command.match(/^summon (minecraft:)?(zombie|husk|skeleton|spider|cave_spider|creeper|enderman|witch|phantom|silverfish|endermite|bat|vex|warden) (?:~([+-]?\d{1,2}) )?(?:~([+-]?\d{1,2}) )?(?:~([+-]?\d{1,2}))?$/i))){
+    const coords=[m[3],m[4],m[5]].map(v=>v===undefined?"~":"~"+v);
+    return "summon "+m[2].toLowerCase()+" "+coords.join(" ");
+  }
   if((m=command.match(/^playsound ([a-z0-9_.:]+) @s(?: ~ ~ ~)?$/i)))return "playsound "+m[1]+" @s";
   if((m=command.match(/^particle ([a-z0-9_.:]+) ~ ~([0-3]) ~$/i)))return "particle "+m[1]+" ~ ~"+m[2]+" ~";
   return null;

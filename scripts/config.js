@@ -6,7 +6,7 @@ export const CONFIG={
   memoryLimit:60,
   observationTicks:100,
   autonomyTicks:200,
-  eventTicks:2400,
+  eventTicks:1200,
   enableAutonomy:true,
   enableEvents:true,
   enableFogOnFirstJoin:true,
@@ -16,6 +16,7 @@ export const CONFIG={
   autonomousSpeechCooldownMs:60000,
   autonomousDecisionCooldownMs:240000,
   autonomousSpeechChance:0.72,
+  horrorEventCooldownMs:90000,
   fogCommand:"fog @s push suk:lore_fog_day sum:lore_fog_day",
   startingTrust:50
 };

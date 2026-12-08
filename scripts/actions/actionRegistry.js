@@ -55,7 +55,11 @@ export function execute(action,player) {
   if (!A[action]) return {ok:false,message:"That power is not available yet."};
   try {
     const result=A[action](player,player.dimension);
-    if (result && typeof result.then==="function") result.catch(error=>Logger.error("Action failed: "+action,error));
+    if (result && typeof result.then==="function") {
+      result.catch(error=>Logger.error("Action failed: "+action,error));
+    } else if (result && typeof result.successCount==="number" && result.successCount===0) {
+      return {ok:false,message:"I tried that, but Minecraft reported that the command did not change anything. Check permissions and the Content Log."};
+    }
     return {ok:true,message:M[action] || "The world has changed."};
   } catch(error) {
     Logger.error("Action failed: "+action,error);

@@ -50,7 +50,7 @@ function registerWorldCommand() {
       });
       Logger.info("Registered /livingworld:world conversation command.");
     } catch (error) {
-      Logger.error("Could not register /world custom command", error);
+      Logger.error("Could not register /livingworld:world custom command: " + String(error?.reason ?? error));
     }
   });
 }

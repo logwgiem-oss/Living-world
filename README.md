@@ -1,5 +1,14 @@
 # Living World
 
+## What changed in 1.0.25
+
+- Rebuilt dialogue as an original procedural language generator. It composes fresh lines from grammatical structures and interchangeable vocabulary, rather than selecting a fixed bank of complete replies.
+- Replies draw on player topics, remembered facts, recent world events and current mood, and avoid close matches with recent world messages.
+- The World’s voice is more calculating, territorial and threatening, without relying on repeated spooky catchphrases.
+- Kept the stable `@minecraft/server` 2.1.0 dependency. No Beta API, experimental toggle, external service or `script_eval` is used.
+- Preserved all pack UUIDs.
+
+
 ## What changed in 1.0.24
 
 - Reduced repeated dialogue by comparing candidate replies and opening lines against the last eight world messages in the current player session.

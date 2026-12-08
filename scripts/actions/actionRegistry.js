@@ -1,7 +1,7 @@
 import {ItemTypes} from "@minecraft/server";
 import {Logger} from "../core/logger.js";
 import {executeMinecraftCommand} from "./commandExecutor.js";
-const A = {
+const A = {\n  minecraft_command:p=>p.runCommand("time query daytime"),
   give_food:p=>p.runCommand("give @s bread 3"),
   give_torches:p=>p.runCommand("give @s torch 16"),
   give_building_blocks:p=>p.runCommand("give @s oak_planks 64"),

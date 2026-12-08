@@ -25,7 +25,7 @@ function validate(raw){
   if((cmd==="xp"||cmd==="experience")&&p.length===4&&p[1]==="add"&&p[2]==="@s"&&number(p[3],1,1000))return c+" points";
   if(cmd==="xp"||cmd==="experience")if(p.length===5&&p[1]==="add"&&p[2]==="@s"&&number(p[3],1,1000)&&/^(points|levels)$/.test(p[4]))return c;
   if(cmd==="locate"&&p.length===3&&p[1]==="structure"&&WORD.test(p[2]))return c;
-  if(cmd==="summon"&&p.length>=2&&p.length<=5&&SAFE_SUMMONS.has(p[1])&&(p.length===2||p.slice(2).every(v=>v==="~"||number(v,-64,320))))return c;
+  if(cmd==="summon"&&p.length>=2&&p.length<=5){const entity=p[1].includes(":")?p[1]:"minecraft:"+p[1];if(SAFE_SUMMONS.has(entity)&&(p.length===2||p.slice(2).every(v=>v==="~"||number(v,-64,320))))return "summon "+entity+(p.length>2?" "+p.slice(2).join(" "):"");}
   if(cmd==="tp"&&p.length===5&&p[1]==="@s"&&p.slice(2).every(v=>v==="~"||number(v,-30000000,30000000)))return c;
   if(cmd==="setblock"&&p.length===5&&p.slice(1,4).every(v=>v==="~"||number(v,-30000000,30000000))&&SAFE_BLOCKS.has(p[4]))return c;
   if(cmd==="title"&&p.length>=3&&p[1]==="@s"&&/^(title|subtitle|actionbar|clear|reset)$/.test(p[2])&&p.slice(3).join(" ").length<=80&&!/[\\\\;<>]/.test(p.slice(3).join(" ")))return c;

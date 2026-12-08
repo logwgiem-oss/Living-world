@@ -50,7 +50,7 @@ function detectSingle(text){
 }
 export function detectIntent(message){
   const raw=String(message||"").trim();
-  const explicit=raw.match(/^(?:please\\s+)?(?:run|execute|use)\\s+(?:the\\s+)?(?:minecraft\\s+)?command\\s*:?\\s*(.+)$/i)||raw.match(/^\\/(.+)$/);
+  const explicit=raw.match(/^(?:please\s+)?(?:run|execute|use)\s+(?:the\s+)?(?:minecraft\s+)?command\s*:?\s*(.+)$/i)||raw.match(/^\/(.+)$/);
   if(explicit)return{type:"action",action:"minecraft_command",command:explicit[1].trim(),parsed:parseLanguage(raw)};
   const parsed=parseLanguage(message),text=parsed.text;
   const parts=text.split(/\s+(?:and then|then|and)\s+/).filter(Boolean);

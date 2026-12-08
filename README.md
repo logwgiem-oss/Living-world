@@ -4,16 +4,16 @@ Self-contained JavaScript intelligence for Minecraft Education / Bedrock. No ext
 
 ## Talk to Living World
 
-Use the namespaced custom command:
+Use the short chat alias:
 
 ```text
-/livingworld:world hello
-/livingworld:world what do you remember about me
-/livingworld:world make it daytime
-/livingworld:world give me some food
+/world hello
+/world what do you remember about me
+/world make it daytime
+/world give me some food
 ```
 
-Minecraft requires custom script commands to include a namespace, so this pack registers `/livingworld:world`, not the unnamespaced `/world`. The command uses up to eight short word parameters and passes them to the conversation engine. Normal chat is also handled when the runtime exposes the chat-send event.
+Minecraft requires the registered custom command to have a namespace (`livingworld:world`), and Bedrock also exposes its short chat alias as `/world`. The command uses up to eight short word parameters and passes them to the conversation engine. The namespaced form `/livingworld:world` is also available. Normal chat is also handled when the runtime exposes the chat-send event.
 
 The command API requires `@minecraft/server` 2.1.0 or newer. This release declares stable version 2.1.0 in the manifest.
 

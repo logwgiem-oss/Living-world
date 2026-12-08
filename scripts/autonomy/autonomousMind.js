@@ -60,6 +60,43 @@ function makeModeIntrusion(players,now){
   }catch(error){}
 }
 
+
+const lastMobEncounter=new Map();
+
+function makeMobEncounter(players,now){
+  const eligible=players.filter(p=>{
+    if(now-(lastMobEncounter.get(p.id)??0)<300000)return false;
+    try{
+      const mode=p.getGameMode();
+      return mode===GameMode.Survival||mode===GameMode.Adventure;
+    }catch{return false;}
+  });
+  if(!eligible.length||Math.random()>.05)return;
+  const target=choose(eligible);
+  try{
+    const dimension=target.dimension;
+    const nearbyZombies=dimension.getEntities({type:"minecraft:zombie",location:target.location,maxDistance:32});
+    const nearbySpiders=dimension.getEntities({type:"minecraft:spider",location:target.location,maxDistance:32});
+    if(nearbyZombies.length+nearbySpiders.length>=2)return;
+    const angle=Math.random()*Math.PI*2;
+    const distance=14+Math.floor(Math.random()*4);
+    const location={
+      x:Math.floor(target.location.x+Math.cos(angle)*distance)+0.5,
+      y:Math.floor(target.location.y),
+      z:Math.floor(target.location.z+Math.sin(angle)*distance)+0.5
+    };
+    const kind=Math.random()<.7?"minecraft:zombie":"minecraft:spider";
+    dimension.spawnEntity(kind,location);
+    lastMobEncounter.set(target.id,now);
+    const profile=loadProfile(target);
+    const line=kind==="minecraft:zombie"
+      ?"Something has entered your surroundings. I wonder if you noticed."
+      :"I heard movement nearby. You should look around.";
+    tellPlayer(target,line);
+    remember(target,profile,"The World spawned a single "+kind.replace("minecraft:","")+" nearby as a horror encounter.","world_event",2);
+  }catch(error){}
+}
+
 export function thinkAutonomously(){
   if(!CONFIG.enableAutonomy)return;
   const ps=world.getAllPlayers();
@@ -67,6 +104,7 @@ export function thinkAutonomously(){
   const now=Date.now(),observation=observeWorld();
   makeWorldDecision(observation,now);
   makeModeIntrusion(ps,now);
+  makeMobEncounter(ps,now);
   if(now-lastQuestCheck>30000){
     lastQuestCheck=now;
     for(const p of ps){updateWorldQuest(p);createWorldQuest(p);}

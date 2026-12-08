@@ -3,44 +3,44 @@
   "header": {
     "name": "Living World",
     "description": "Education-compatible scripted world intelligence with natural chat",
-    "uuid": "16e0bcde-e70c-4612-8c0e-731585a6deed",
+    "uuid": "8b5a6d91-2f43-4c7e-9a10-6d3f82b1c754",
     "version": [
       1,
       0,
-      12
+      13
     ],
     "min_engine_version": [
       1,
       21,
-      90
+      100
     ]
   },
   "modules": [
     {
       "type": "data",
-      "uuid": "4c6913dd-eb5e-49b1-a227-8b8c6e44f1ee",
+      "uuid": "1d7c3a90-5e62-4b18-a9f3-7c20d6e85142",
       "version": [
         1,
         0,
-        12
+        13
       ]
     },
     {
       "type": "script",
       "language": "javascript",
       "entry": "scripts/main.js",
-      "uuid": "c166b023-72c5-4b72-9441-540e82a56fc0",
+      "uuid": "c4e91b27-8a53-46d0-b712-3f9a65c2e804",
       "version": [
         1,
         0,
-        12
+        13
       ]
     }
   ],
   "dependencies": [
     {
       "module_name": "@minecraft/server",
-      "version": "2.0.0-beta"
+      "version": "2.1.0"
     }
   ]
 }

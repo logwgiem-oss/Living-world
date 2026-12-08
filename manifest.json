@@ -3,11 +3,11 @@
   "header": {
     "name": "Living World",
     "description": "Education-compatible scripted world intelligence with natural chat",
-    "uuid": "8b5a6d91-2f43-4c7e-9a10-6d3f82b1c754",
+    "uuid": "7a1d9e43-6c20-4fb8-91e5-2d73a0c6f814",
     "version": [
       1,
       0,
-      13
+      14
     ],
     "min_engine_version": [
       1,
@@ -18,22 +18,22 @@
   "modules": [
     {
       "type": "data",
-      "uuid": "1d7c3a90-5e62-4b18-a9f3-7c20d6e85142",
+      "uuid": "b3f86210-4d97-4a25-8c61-e0f39b7d2a54",
       "version": [
         1,
         0,
-        13
+        14
       ]
     },
     {
       "type": "script",
       "language": "javascript",
       "entry": "scripts/main.js",
-      "uuid": "c4e91b27-8a53-46d0-b712-3f9a65c2e804",
+      "uuid": "e5c1a709-3f48-42d6-b812-9a64c0e73521",
       "version": [
         1,
         0,
-        13
+        14
       ]
     }
   ],

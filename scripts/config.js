@@ -10,7 +10,7 @@ export const CONFIG={
   enableAutonomy:true,
   enableEvents:true,
   enableFogOnFirstJoin:true,
-  allowPlayerDefeat:false,
+  allowPlayerDefeat:true,
   enableMischief:false,
   mischiefCooldownMs:1800000,
   autonomousSpeechCooldownMs:60000,

@@ -1,5 +1,12 @@
 # Living World
 
+## What changed in 1.0.23
+
+- Added more natural-language paraphrases for common time, weather, healing, food and game-mode requests.
+- Added an occasional hostile hunt event: The World warns players, then can kill them in-game after a short countdown.
+- Player defeat is enabled as a horror mechanic. This is Minecraft-only behaviour.
+- Preserved the existing pack and module UUIDs.
+
 ## What changed in 1.0.21
 
 - Added a guarded natural-language command bridge for a wider range of Minecraft commands: time, weather, difficulty, game mode, gamerules, item grants, effects, structure/biome locating, self-teleport, spawnpoint, XP, titles, chat and visual/audio feedback.
@@ -11,7 +18,7 @@
 - Autonomous speech now uses a configurable 60-second per-player cooldown and draws from observed activity, remembered facts, recent memories, dimension and the world decision history.
 - Autonomous environment decisions now use a persistent per-world cooldown and are recorded in the world's decision history. The mind waits for suitable time-of-day conditions instead of choosing arbitrary changes on every check.
 - Per-world memory now retains a bounded decision history and autonomous observation discoveries, alongside existing events and discoveries.
-- No player-killing action or hostile-mob attack has been added.
+- Player defeat is controlled by the horror event system.
 
 Runtime testing in Minecraft Education Edition has not been performed from this repository workflow. The changes preserve the existing stable API dependency and existing command registration rather than replacing the chat system.
 
@@ -51,7 +58,7 @@ This is locally generated, rule-based JavaScript intelligence, not a trained lar
 
 ## Safety and control
 
-World changes remain restricted to the validated action registry. The pack routes supported command text through a guarded command bridge; unsupported or destructive commands are rejected. It does not implement player-killing or lethal punishment. Non-lethal atmosphere, quests, weather and supported game-mode changes can be expanded separately.
+World changes remain restricted to the validated action registry. The pack routes supported command text through a guarded command bridge; unsupported or destructive commands are rejected. The horror event system can defeat players in-game. No real-world actions are involved.
 
 ## Test
 

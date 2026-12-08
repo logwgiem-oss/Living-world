@@ -44,6 +44,17 @@ function detectStructure(text){
 
 function detectParaphrase(text){
  const rules=[
+  ["set_night", /\\b(?:make it nighttime|make it night time|i want nighttime|can we have night|bring in darkness|let it get dark|turn it to night|night please)\\b/],
+  ["set_day", /\\b(?:make it morning|bring on the morning|can we have daylight|i want it daytime|turn it to daytime|let there be daylight|daytime please)\\b/],
+  ["weather_clear", /\\b(?:i want clear skies|can the rain stop|im tired of this rain|i'm tired of this rain|give me sunshine|no more rain|make the storm go away)\\b/],
+  ["weather_rain", /\\b(?:could do with some rain|we need a bit of rain|make the weather miserable|let the heavens open|rain would be nice)\\b/],
+  ["weather_thunder", /\\b(?:make it stormy|bring on a thunderstorm|i want a lightning storm|make the weather wild)\\b/],
+  ["heal_self", /\\b(?:im dying|i'm dying|im about to die|i'm about to die|give me my health back|fix me up|i need a top up)\\b/],
+  ["give_food", /\\b(?:im starving|i'm starving|i could eat|im out of food|i'm out of food|my hunger is low|i need something to eat)\\b/],
+  ["mode_creative", /\\b(?:let me have creative|i need creative|can i build freely|take the limits off building|put me in build mode)\\b/],
+  ["mode_survival", /\\b(?:put me back in survival|i want survival back|make it challenging again|enough creative)\\b/],
+  ["keep_inventory_on", /\\b(?:dont drop my stuff|don't drop my stuff|i want my items after death|stop me losing my items)\\b/],
+  ["keep_inventory_off", /\\b(?:let me lose my stuff on death|turn keep inventory off|i want normal inventory rules)\\b/],
   ["set_night",/\b(?:its getting dark|it's getting dark|the sun is going down|sunset time|make things darker|bring on the night|skip to night|night has fallen|i want it to be dark)\b/],
   ["set_day",/\b(?:im sick of the dark|i'm sick of the dark|bring back daylight|skip to morning|make it brighter outside|let the sun out|i want daylight)\b/],
   ["weather_clear",/\b(?:im fed up with rain|i'm fed up with rain|the rain is annoying|give us blue skies|i want it dry|make the clouds go away)\b/],

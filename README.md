@@ -2,30 +2,31 @@
 
 A JavaScript-only Minecraft Education / Bedrock behaviour pack. No external AI service is used.
 
-## Native AI foundation — 1.0.20
+## Offline text generation — 1.0.20 branch
 
-This branch adds a deterministic, offline symbolic reasoning core in `scripts/brain/reasoningCore.js`. It classifies common conversational intents and forms answers from player facts, memory, relationship state, world mood, time/weather observations and recent context. The response engine uses it for high-confidence topics and retains the existing fallback for less certain messages.
+The pack now includes \`scripts/brain/textModel.js\`, a bundled statistical trigram language model. It builds next-token transition probabilities from an embedded dialogue corpus and the current world's saved facts, memories, topics and recorded events. It then samples the next token repeatedly to compose a reply. It does not select a complete prewritten response or use sentence templates.
 
-This is a first native reasoning layer, not a trained neural language model. It does not have open-ended language understanding. The architecture is deliberately compatible with ordinary JavaScript and the existing stable `@minecraft/server` 2.1.0 dependency: no Beta API, `script_eval`, external service or network access is added.
+This is a small statistical language model, not a neural transformer. Its vocabulary, grammar and reasoning are limited by its compact training corpus. It can produce new combinations of words, but may sometimes be repetitive or incoherent. The corpus and transition table are generated locally in JavaScript at runtime; no model download, network connection, Beta API, \`eval\` or \`script_eval\` is required.
 
-## Talk to Living World
+The existing deterministic personal-record answers (such as the player's stored name, activity counters and trust score) remain direct database lookups. General conversation is generated token by token.
 
-Use the working chat command:
+## Compatibility
 
-```text
-/world hello
-/world who are you
-/world how are you
-/world what is happening in this world
-/world what do you remember about me
-/world make it daytime
-```
+The manifest retains \`@minecraft/server\` 2.1.0 and the existing stable-API target. The existing \`/world\` command is preserved. This branch has not yet been tested inside Minecraft Education V26.33.
 
-The command API requires `@minecraft/server` 2.1.0 or newer. Normal chat is also handled when the runtime exposes the chat-send event.
+## Test
 
-## Compatibility and testing
+Import the behaviour pack into a copy of your Education world. Try:
 
-The manifest retains `@minecraft/server` 2.1.0 and the existing `/world` command. Test this branch in a copy of your Education world and check the Content Log for script errors. This branch has not yet been tested inside Minecraft Education V26.33.
+\`\`\`text
+/world tell me what you think about this place
+/world what should I do next
+/world describe what you have noticed
+/world I have been building a house near the river
+/world what do you think of that
+\`\`\`
+
+Check the Content Log for script errors. Generated text quality is experimental.
 
 ## Safety and control
 

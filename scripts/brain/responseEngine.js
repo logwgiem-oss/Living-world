@@ -1,5 +1,4 @@
 import { relationship } from "../relationships/relationships.js";
-import { reason } from "./reasoningCore.js";
 import { generateText } from "./textModel.js";
 
 function personalAnswer(context) {
@@ -23,8 +22,6 @@ function personalAnswer(context) {
 export function respond(key,context={}) {
   const personal=key==="question" ? personalAnswer(context) : null;
   if(personal)return personal;
-  const cognitive=reason(context);
-  if(cognitive.confidence>=0.8)return cognitive.text;
-  // Free-form replies are sampled token-by-token from the bundled local language model.
+  // All other conversational replies are generated token-by-token by the bundled model.
   return generateText(context.message,context.profile,context.worldState);
 }

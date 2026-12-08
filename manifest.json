@@ -2,14 +2,29 @@
   "format_version": 2,
   "header": {
     "name": "Living World",
-    "description": "Offline native reasoning, world-specific memory, autonomous quests and world events",
+    "description": "Offline world intelligence, memory, and generated conversation",
     "uuid": "7e42d9a1-6c35-4f08-9b72-1a5e3c8d604f",
-    "version": [1, 0, 20],
-    "min_engine_version": [1, 21, 100]
+    "version": [1, 0, 21],
+    "min_engine_version": [1, 21, 90]
   },
   "modules": [
-    {"type":"data","uuid":"b8c31e6f-2a94-47d0-8f51-6d3a9c207e14","version":[1,0,20]},
-    {"type":"script","language":"javascript","entry":"scripts/main.js","uuid":"d5a7f2c9-1e63-48b4-a0d7-9c2e5f8136ab","version":[1,0,20]}
+    {
+      "type": "data",
+      "uuid": "b8c31e6f-2a94-47d0-8f51-6d3a9c207e14",
+      "version": [1, 0, 21]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "d5a7f2c9-1e63-48b4-a0d7-9c2e5f8136ab",
+      "version": [1, 0, 21]
+    }
   ],
-  "dependencies":[{"module_name":"@minecraft/server","version":"2.1.0"}]
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    }
+  ]
 }

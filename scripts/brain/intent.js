@@ -42,6 +42,8 @@ function detectStructure(text){
   return null;
 }
 function detectSingle(text){
+  const command=text.match(/^(?:please )?(?:run|execute) (?:the )?(?:minecraft )?command\s*:?\s*(.+)$/i);
+  if(command)return{type:"action",action:"run_safe_command",command:command[1].trim()};
   const item=detectItem(text);if(item)return item;
   const structure=detectStructure(text);if(structure)return structure;
   for(const [action,pattern] of FIXED)if(pattern.test(text))return{type:"action",action};
@@ -54,7 +56,7 @@ export function detectIntent(message){
   const actions=[];
   for(const part of parts){
     const found=detectSingle(part);
-    if(found&&!actions.some(x=>x.action===found.action&&x.itemId===found.itemId&&x.structure===found.structure))actions.push(found);
+    if(found&&!actions.some(x=>x.action===found.action&&x.itemId===found.itemId&&x.structure===found.structure&&x.command===found.command))actions.push(found);
   }
   if(actions.length>1)return{type:"action_plan",actions,parsed};
   if(actions.length===1)return{...actions[0],parsed};

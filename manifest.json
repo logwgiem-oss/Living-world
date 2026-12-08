@@ -3,28 +3,13 @@
   "header": {
     "name": "Living World",
     "description": "Locally generated world intelligence with autonomous quests, memory and world events",
-    "uuid": "3a7c9d12-6f84-4b21-9e53-2d8a1c705fb6",
-    "version": [1, 0, 18],
+    "uuid": "6c1a8e43-5d92-4f70-a3b6-1e8d9c2057fa",
+    "version": [1, 0, 19],
     "min_engine_version": [1, 21, 100]
   },
   "modules": [
-    {
-      "type": "data",
-      "uuid": "8d2f5a91-c734-4e60-a1b8-9f3d6c2057ea",
-      "version": [1, 0, 18]
-    },
-    {
-      "type": "script",
-      "language": "javascript",
-      "entry": "scripts/main.js",
-      "uuid": "b6e1c439-0a72-45df-8c16-3f9a2d705be4",
-      "version": [1, 0, 18]
-    }
+    {"type":"data","uuid":"2f7b4c91-8a63-45de-b109-6c3e2f7058ad","version":[1,0,19]},
+    {"type":"script","language":"javascript","entry":"scripts/main.js","uuid":"a9d3e6b2-1f74-48c5-92a0-7d6e3b105fc8","version":[1,0,19]}
   ],
-  "dependencies": [
-    {
-      "module_name": "@minecraft/server",
-      "version": "2.1.0"
-    }
-  ]
+  "dependencies":[{"module_name":"@minecraft/server","version":"2.1.0"}]
 }

@@ -28,38 +28,46 @@ const A = {
 function failed(result){return result&&typeof result.successCount==="number"&&result.successCount===0;}
 function validateSafeCommand(raw){
   const command=String(raw||"").trim().replace(/^\//,"").replace(/\s+/g," ");
-  if(!command||command.length>240||/[;\n\r|]/.test(command)||/\b(?:execute|function|schedule|kill|damage|clear|fill|setblock|clone|structure|replaceitem|loot|op|deop|stop|shutdown|reload|save|tickingarea|camera|inputpermission|ability|tag|event)\b/i.test(command))return null;
+  if(!command||command.length>240||/[;\n\r|]/.test(command))return null;
+  if(/^(?:execute|function|schedule|kill|damage|clear|fill|setblock|clone|structure|replaceitem|loot|op|deop|stop|shutdown|reload|save|tickingarea|camera|inputpermission|ability|tag|event|script|dialogue)\b/i.test(command))return null;
   let m;
   if((m=command.match(/^time set (day|night|noon|sunrise|sunset|\d{1,5})$/i)))return "time set "+m[1].toLowerCase();
   if((m=command.match(/^time add (\d{1,5})$/i)))return "time add "+Math.min(24000,Number(m[1]));
   if((m=command.match(/^weather (clear|rain|thunder)(?: (\d{1,6}))?$/i)))return "weather "+m[1].toLowerCase()+(m[2]?" "+Math.min(100000,Number(m[2])):"");
   if((m=command.match(/^difficulty (peaceful|easy|normal|hard)$/i)))return "difficulty "+m[1].toLowerCase();
-  if((m=command.match(/^gamemode (creative|survival|adventure) @s$/i)))return "gamemode "+m[1].toLowerCase()+" @s";
+  if((m=command.match(/^gamemode (survival|creative|adventure|spectator) @s$/i)))return "gamemode "+m[1].toLowerCase()+" @s";
   if((m=command.match(/^gamerule ([a-zA-Z]+) (true|false|\d{1,5})$/i))){
-    const rules=new Set(["keepinventory","mobgriefing","dodaylightcycle","doweathercycle","doweathercycle","dofiretick","domobspawning","dotiledrops","drowningdamage","falldamage","firedamage","freezedamage","pvp","showcoordinates","naturalregeneration","tntexplodes","sendcommandfeedback","commandblockoutput","randomtickspeed"]);
+    const rules=new Set(["keepinventory","mobgriefing","dodaylightcycle","doweathercycle","dofiretick","domobspawning","dotiledrops","drowningdamage","falldamage","firedamage","freezedamage","pvp","showcoordinates","naturalregeneration","tntexplodes","sendcommandfeedback","commandblockoutput","randomtickspeed","doentitydrops","doinsomnia","dopatrolspawning","dotradingspawning","mobloot","playerssleepingpercentage"]);
     const key=m[1].toLowerCase();if(rules.has(key))return "gamerule "+key+" "+m[2].toLowerCase();
   }
-  if((m=command.match(/^give @s ([a-z0-9_]+:[a-z0-9_]+) (\d{1,3})$/i))){
-    const id=m[1].toLowerCase(),count=Number(m[2]);if(count>=1&&count<=64){try{if(ItemTypes.get(id))return "give @s "+id+" "+count;}catch{}}
+  if((m=command.match(/^give @s ([a-z0-9_]+(?::[a-z0-9_]+)?) (\d{1,3})(?: (\d{1,5}))?$/i))){
+    const id=m[1].includes(":")?m[1].toLowerCase():"minecraft:"+m[1].toLowerCase();
+    const count=Number(m[2]),data=m[3]===undefined?null:Number(m[3]);
+    if(count>=1&&count<=64&&(data===null||data<=32767)){try{if(ItemTypes.get(id))return "give @s "+id+" "+count+(data===null?"":" "+data);}catch{}}
     return null;
   }
-  if((m=command.match(/^effect @s (speed|slowness|haste|strength|jump_boost|resistance|fire_resistance|water_breathing|night_vision|invisibility|regeneration|absorption|instant_health|health_boost|slow_falling|dolphins_grace|conduit_power) (\d{1,3}) (\d{1,2}) true$/i)))return "effect @s "+m[1].toLowerCase()+" "+Math.min(600,Number(m[2]))+" "+Math.min(5,Number(m[3]))+" true";
-  if((m=command.match(/^locate structure ([a-z0-9_]+)$/i))&&/^(village|stronghold|monument|mansion|pillager_outpost|ancient_city|buried_treasure|shipwreck|trial_chambers|temple|fortress|bastion_remnant|mineshaft|ruined_portal|igloo|swamp_hut)$/.test(m[1].toLowerCase()))return "locate structure "+m[1].toLowerCase();
-  if((m=command.match(/^locate biome ([a-z0-9_:]+)$/i))&&/^[a-z0-9_:]{1,80}$/.test(m[1]))return "locate biome "+m[1].toLowerCase();
+  if((m=command.match(/^enchant @s ([a-z0-9_]+) (\d{1,2})$/i))&&Number(m[2])<=5)return "enchant @s "+m[1].toLowerCase()+" "+m[2];
+  if((m=command.match(/^effect @s clear$/i)))return "effect @s clear";
+  if((m=command.match(/^effect @s ([a-z0-9_]+(?::[a-z0-9_]+)?) (\d{1,3}) (\d{1,2})(?: (true|false))?$/i)))return "effect @s "+m[1].toLowerCase()+" "+Math.min(600,Number(m[2]))+" "+Math.min(255,Number(m[3]))+(m[4]?" "+m[4].toLowerCase():"");
+  if((m=command.match(/^locate (structure|biome) ([a-z0-9_:]+)$/i)))return "locate "+m[1].toLowerCase()+" "+m[2].toLowerCase();
   if((m=command.match(/^tp @s ([~\-0-9.]+) ([~\-0-9.]+) ([~\-0-9.]+)$/i))){
-    const vals=m.slice(1).map(Number);if(vals.every(v=>Number.isFinite(v)&&Math.abs(v)<=30000000))return "tp @s "+m.slice(1).join(" ");
+    const vals=m.slice(1).map(v=>v.startsWith("~")?(v.length===1?0:Number(v.slice(1))):Number(v));
+    if(vals.every(v=>Number.isFinite(v)&&Math.abs(v)<=30000000))return "tp @s "+m.slice(1).join(" ");
   }
   if((m=command.match(/^spawnpoint @s(?: ([~\-0-9.]+) ([~\-0-9.]+) ([~\-0-9.]+))?$/i)))return "spawnpoint @s"+(m[1]?" "+m.slice(1).join(" "):"");
-  if((m=command.match(/^xp (\d{1,4})(?: points?)? @s$/i))){const n=Number(m[1]);if(n<=1000)return "xp "+n+" @s";}
+  if((m=command.match(/^setworldspawn ([~\-0-9.]+) ([~\-0-9.]+) ([~\-0-9.]+)$/i)))return "setworldspawn "+m.slice(1).join(" ");
+  if((m=command.match(/^xp (\d{1,4})(?: points?)? @s$/i))&&Number(m[1])<=1000)return "xp "+m[1]+" @s";
   if((m=command.match(/^title @s (title|subtitle|actionbar) ([a-zA-Z0-9 .,!?'-]{1,80})$/i)))return "title @s "+m[1].toLowerCase()+" "+m[2];
   if((m=command.match(/^say ([a-zA-Z0-9 .,!?'-]{1,100})$/i)))return "say "+m[1];
   if((m=command.match(/^me ([a-zA-Z0-9 .,!?'-]{1,100})$/i)))return "me "+m[1];
-  if((m=command.match(/^summon (minecraft:)?(zombie|husk|skeleton|spider|cave_spider|creeper|enderman|witch|phantom|silverfish|endermite|bat|vex|warden) (?:~([+-]?\d{1,2}) )?(?:~([+-]?\d{1,2}) )?(?:~([+-]?\d{1,2}))?$/i))){
-    const coords=[m[3],m[4],m[5]].map(v=>v===undefined?"~":"~"+v);
-    return "summon "+m[2].toLowerCase()+" "+coords.join(" ");
+  if((m=command.match(/^summon ([a-z0-9_]+(?::[a-z0-9_]+)?)(?: ([~\-0-9.]+) ([~\-0-9.]+) ([~\-0-9.]+))?$/i))){
+    const id=m[1].includes(":")?m[1].toLowerCase():"minecraft:"+m[1].toLowerCase();
+    if(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id))return "summon "+id+(m[2]?" "+m[2]+" "+m[3]+" "+m[4]:" ~ ~ ~");
   }
-  if((m=command.match(/^playsound ([a-z0-9_.:]+) @s(?: ~ ~ ~)?$/i)))return "playsound "+m[1]+" @s";
-  if((m=command.match(/^particle ([a-z0-9_.:]+) ~ ~([0-3]) ~$/i)))return "particle "+m[1]+" ~ ~"+m[2]+" ~";
+  if((m=command.match(/^playsound ([a-z0-9_.:]+) @s(?: ~ ~ ~)?(?: ([0-9.]+) ([0-9.]+))?$/i)))return "playsound "+m[1]+" @s ~ ~ ~"+(m[2]?" "+m[2]+" "+(m[3]||"1"):"");
+  if((m=command.match(/^stopsound @s(?: ([a-z0-9_.:]+))?$/i)))return "stopsound @s"+(m[1]?" "+m[1]:"");
+  if((m=command.match(/^particle ([a-z0-9_.:]+) ~ ~([0-9]{1,2}) ~$/i)))return "particle "+m[1]+" ~ ~"+Math.min(16,Number(m[2]))+" ~";
+  if((m=command.match(/^mobevent ([a-z0-9_:]+) (true|false)$/i)))return "mobevent "+m[1].toLowerCase()+" "+m[2].toLowerCase();
   return null;
 }
 export function execute(action,player,options={}){

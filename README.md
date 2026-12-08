@@ -80,3 +80,9 @@ World changes remain restricted to the validated action registry. The pack route
 ## Test
 
 Import the updated behaviour pack into a copy of your Education world. Confirm the manifest dependency is supported by your Education installation, then check the Content Log for script errors. Runtime behaviour has not been tested inside your Minecraft installation.
+
+
+## Version 1.0.26
+- Expanded the validated command bridge for item giving, entity summoning, effects, enchantments, world settings, player movement, sounds and particles.
+- Keeps high-impact commands such as execute chains, broad block edits, inventory clearing, kill/damage and server administration blocked.
+- Uses the stable `@minecraft/server` dependency; no Beta API or experimental script evaluation.

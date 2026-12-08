@@ -21,68 +21,45 @@ const FIXED = [
   ["keep_inventory_on", /\b(?:turn|switch) on keep inventory\b|\bkeep inventory on\b/],
   ["keep_inventory_off", /\b(?:turn|switch) off keep inventory\b|\bkeep inventory off\b/]
 ];
+const ITEM_ALIASES={diamonds:"diamond",diamond:"diamond","diamond ore":"diamond_ore",emeralds:"emerald",gold:"gold_ingot",iron:"iron_ingot",netherite:"netherite_ingot",wood:"oak_planks",planks:"oak_planks",arrows:"arrow",xp:"experience_bottle"};
+const STRUCTURES=[["ancient city","ancient_city"],["woodland mansion","mansion"],["pillager outpost","pillager_outpost"],["ocean monument","monument"],["buried treasure","buried_treasure"],["shipwreck","shipwreck"],["stronghold","stronghold"],["village","village"],["trial chambers","trial_chambers"],["trial chamber","trial_chambers"],["desert temple","temple"],["jungle temple","temple"],["nether fortress","fortress"],["bastion","bastion_remnant"],["mineshaft","mineshaft"],["ruined portal","ruined_portal"],["igloo","igloo"],["witch hut","swamp_hut"]];
 
-const ITEM_ALIASES = {
-  diamonds:"diamond", diamond:"diamond", "diamond ore":"diamond_ore",
-  emeralds:"emerald", gold:"gold_ingot", iron:"iron_ingot",
-  netherite:"netherite_ingot", wood:"oak_planks", planks:"oak_planks",
-  arrows:"arrow", xp:"experience_bottle"
-};
-
-const STRUCTURES = [
-  ["ancient city","ancient_city"],["woodland mansion","mansion"],
-  ["pillager outpost","pillager_outpost"],["ocean monument","monument"],
-  ["buried treasure","buried_treasure"],["shipwreck","shipwreck"],
-  ["stronghold","stronghold"],["village","village"],
-  ["trial chambers","trial_chambers"],["trial chamber","trial_chambers"],
-  ["desert temple","temple"],["jungle temple","temple"],
-  ["nether fortress","fortress"],["bastion","bastion_remnant"],
-  ["mineshaft","mineshaft"],["ruined portal","ruined_portal"],
-  ["igloo","igloo"],["witch hut","swamp_hut"]
-];
-
-function resolveItem(name) {
-  const cleaned = name.trim().toLowerCase().replace(/\s+/g," ");
-  const alias = ITEM_ALIASES[cleaned] || cleaned;
-  const id = alias.includes(":") ? alias : "minecraft:" + alias.replace(/[ -]+/g,"_");
-  try {
-    const found = ItemTypes.get(id);
-    return found?.id || null;
-  } catch { return null; }
+function resolveItem(name){
+  const cleaned=name.trim().toLowerCase().replace(/\s+/g," ");
+  const alias=ITEM_ALIASES[cleaned]||cleaned;
+  const id=alias.includes(":")?alias:"minecraft:"+alias.replace(/[ -]+/g,"_");
+  try{return ItemTypes.get(id)?.id||null;}catch{return null;}
 }
-
-function detectItem(text) {
-  const patterns = [
-    /\b(?:(?:could|can|would) you )?(?:please )?(?:give|bring|get|spawn) me (?:a stack of |some |a |an |one )?(?:about )?(\d{1,4}\s+)?([a-z][a-z0-9 _:-]{0,50}?)(?: please)?$/,
-    /\b(?:i need|i want|i would like|i'd like|can i have) (?:a stack of |some |a |an )?(\d{1,4}\s+)?([a-z][a-z0-9 _:-]{0,50}?)(?: please)?$/
-  ];
-  let match=null;
-  for (const pattern of patterns) { match=text.match(pattern); if(match)break; }
-  if(!match)return null;
-  const rawName=match[2].trim().replace(/\s+/g," ");
-  const itemId=resolveItem(rawName);
-  if(!itemId)return null;
-  const stackRequested=/\ba stack of\b/.test(text);
-  const count=stackRequested?64:Math.max(1,Math.min(64,Number((match[1]||"1").trim())||1));
-  return {type:"action",action:"give_item",itemId,count};
+function detectItem(text){
+  const patterns=[/\b(?:(?:could|can|would) you )?(?:please )?(?:give|bring|get|spawn) me (?:a stack of |some |a |an |one )?(?:about )?(\d{1,4}\s+)?([a-z][a-z0-9 _:-]{0,50}?)(?: please)?$/,/\b(?:i need|i want|i would like|i'd like|can i have) (?:a stack of |some |a |an )?(\d{1,4}\s+)?([a-z][a-z0-9 _:-]{0,50}?)(?: please)?$/];
+  let m=null;for(const p of patterns){m=text.match(p);if(m)break;}if(!m)return null;
+  const itemId=resolveItem(m[2].trim().replace(/\s+/g," "));if(!itemId)return null;
+  return{type:"action",action:"give_item",itemId,count:/\ba stack of\b/.test(text)?64:Math.max(1,Math.min(64,Number((m[1]||"1").trim())||1))};
 }
-
-function detectStructure(text) {
+function detectStructure(text){
   if(!/\b(find|locate|where is|take me to|show me)\b/.test(text))return null;
-  for(const [phrase,id] of STRUCTURES) {
-    if(text.includes(phrase))return {type:"action",action:"locate_structure",structure:id,structureName:phrase};
-  }
+  for(const [phrase,id] of STRUCTURES)if(text.includes(phrase))return{type:"action",action:"locate_structure",structure:id,structureName:phrase};
   return null;
 }
-
-export function detectIntent(message) {
+function detectSingle(text){
+  const item=detectItem(text);if(item)return item;
+  const structure=detectStructure(text);if(structure)return structure;
+  for(const [action,pattern] of FIXED)if(pattern.test(text))return{type:"action",action};
+  if(/\b(troll|prank|surprise me|mess with me|trick me)\b/.test(text))return{type:"action",action:"harmless_prank"};
+  return null;
+}
+export function detectIntent(message){
   const parsed=parseLanguage(message),text=parsed.text;
-  const item=detectItem(text); if(item)return {...item,parsed};
-  const structure=detectStructure(text); if(structure)return {...structure,parsed};
-  for(const [action,pattern] of FIXED) if(pattern.test(text))return {type:"action",action,parsed};
-  if(/\b(troll|prank|surprise me|mess with me|trick me)\b/.test(text))return {type:"action",action:"harmless_prank",parsed};
-  for(const type of ["greeting","thanks","goodbye","help"])if(parsed[type])return {type,parsed};
-  if(parsed.isQuestion)return {type:"question",parsed};
-  if(parsed.addressed)return {type:"address",parsed};
-  return {type:"conversation",parsed};
+  const parts=text.split(/\s+(?:and then|then|and)\s+/).filter(Boolean);
+  const actions=[];
+  for(const part of parts){
+    const found=detectSingle(part);
+    if(found&&!actions.some(x=>x.action===found.action&&x.itemId===found.itemId&&x.structure===found.structure))actions.push(found);
+  }
+  if(actions.length>1)return{type:"action_plan",actions,parsed};
+  if(actions.length===1)return{...actions[0],parsed};
+  for(const type of ["greeting","thanks","goodbye","help"])if(parsed[type])return{type,parsed};
+  if(parsed.isQuestion)return{type:"question",parsed};
+  if(parsed.addressed)return{type:"address",parsed};
+  return{type:"conversation",parsed};
 }

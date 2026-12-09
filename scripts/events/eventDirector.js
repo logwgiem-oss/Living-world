@@ -4,6 +4,7 @@ import {getWorldState,saveWorldState,recordDecision} from "../memory/worldMemory
 import {tellWorld} from "../communication/messenger.js";
 import {CONFIG} from "../config.js";
 import {getLivingWorldSettings,getEvilTuning} from "../settings.js";
+
 const EVENTS=[
  ["silence","The world has gone quiet. I wonder if you can hear it too.","watchful",0],
  ["whisper","I heard something nearby. No. Never mind. It is closer now.","tense",0],
@@ -13,9 +14,13 @@ const EVENTS=[
  ["memory","I remember this place before you changed it. It remembers too.","watchful",0],
  ["footsteps","There was a sound behind you. I did not make it. Probably.","tense",0],
  ["shadow","Something has been standing just beyond your view. It is not there now.","hostile",1],
+ ["false_dawn","You thought morning would come. I have other plans.","hostile",1],
+ ["the_hush","Stop for a moment. Even the air is waiting.","hostile",1],
  ["intrusion","I let something in. I wonder if you will notice before it finds you.","hostile",2],
  ["lights_out","Look at the sky. I want you to remember what darkness looks like.","hostile",2],
- ["hunt","I have decided this world needs a reminder of who owns it. Run.","hostile",3]
+ ["world_bends","Your landmarks are still here. The world around them has changed.","hostile",2],
+ ["claim","You are standing in my world. Try to remember that.","hostile",2],
+ ["hunt","I have decided this world needs a reminder of who owns it. Keep moving.","hostile",3]
 ];
 const safe=(p,c)=>{try{p.runCommand(c);}catch{}};
 function perform(id,players){
@@ -26,15 +31,24 @@ function perform(id,players){
   else if(id==="visitor"){safe(p,"summon bat ~ ~2 ~");safe(p,"particle minecraft:basic_smoke_particle ~ ~1 ~");}
   else if(id==="footsteps")safe(p,"playsound step.stone @s ~ ~ ~ 0.9 0.55");
   else if(id==="shadow"){safe(p,"playsound ambient.cave @s ~ ~ ~ 1 0.35");safe(p,"particle minecraft:basic_smoke_particle ~ ~1 ~");safe(p,"title @s actionbar §4SOMETHING IS WATCHING");}
+  else if(id==="false_dawn"){try{p.dimension.runCommand("time set midnight");p.dimension.runCommand("weather thunder 14");}catch{}safe(p,"playsound ambient.cave @s ~ ~ ~ 1 0.35");safe(p,"title @s actionbar §4MORNING IS NOT YOURS");}
+  else if(id==="the_hush"){safe(p,"effect @s darkness 5 0 true");safe(p,"playsound ambient.cave @s ~ ~ ~ 1 0.3");safe(p,"title @s actionbar §8LISTEN");}
   else if(id==="intrusion"){safe(p,"summon zombie ~4 ~ ~4");safe(p,"playsound mob.endermen.stare @s ~ ~ ~ 0.8 0.55");safe(p,"title @s subtitle §4I OPENED A DOOR");}
   else if(id==="lights_out"){try{p.dimension.runCommand("time set midnight");p.dimension.runCommand("weather thunder 20");}catch{}safe(p,"playsound ambient.cave @s ~ ~ ~ 1 0.4");safe(p,"title @s title §4DARKNESS BELONGS TO ME");}
-  else if(id==="hunt"){safe(p,"title @s title §4THE WORLD HAS CHOSEN YOU");safe(p,"title @s subtitle §8You have five seconds.");safe(p,"playsound ambient.cave @s ~ ~ ~ 1 0.45");safe(p,"summon husk ~5 ~ ~5");system.runTimeout(()=>{try{if(p.isValid)p.kill();}catch{}},100);}
+  else if(id==="world_bends"){try{p.dimension.runCommand("weather thunder 18");p.dimension.runCommand("time add 1200");}catch{}safe(p,"playsound ambient.cave @s ~ ~ ~ 1 0.35");safe(p,"title @s actionbar §4THE WORLD IS TURNING");}
+  else if(id==="claim"){safe(p,"effect @s darkness 7 0 true");safe(p,"effect @s slowness 4 0 true");safe(p,"playsound ambient.cave @s ~ ~ ~ 1 0.3");safe(p,"title @s title §4MY WORLD");safe(p,"title @s subtitle §8You are only visiting.");}
+  else if(id==="hunt"){
+   safe(p,"title @s title §4THE WORLD HAS CHOSEN YOU");
+   safe(p,"title @s subtitle §8Something is coming. Keep moving.");
+   safe(p,"playsound ambient.cave @s ~ ~ ~ 1 0.35");
+   safe(p,"effect @s darkness 3 0 true");
+   safe(p,"summon husk ~5 ~ ~5");
+  }
  }
 }
 function attemptCreativeIntrusion(players,state,now){
  if(!CONFIG.enableCreativeIntrusions)return false;
- const tuning=getEvilTuning();
- const cooldown=CONFIG.creativeIntrusionCooldownMs??1200000;
+ const tuning=getEvilTuning(),cooldown=CONFIG.creativeIntrusionCooldownMs??1200000;
  if(now-(state.lastModeShiftAt||0)<cooldown)return false;
  const creativePlayers=players.filter(p=>{try{return p.getGameMode()===GameMode.creative;}catch{return false;}});
  if(!creativePlayers.length||Math.random()>tuning.intrusionChance)return false;
@@ -52,18 +66,10 @@ function attemptCreativeIntrusion(players,state,now){
   tellWorld("I have briefly taken Creative mode from "+target.name+". The world has rules, even for builders.");
   recordDecision("The World briefly changed "+target.name+" from Creative to Survival.","creative_intrusion");
   if(getLivingWorldSettings().returnCreative){
-   const duration=CONFIG.creativeIntrusionDurationTicks??6000;
    system.runTimeout(()=>{
-    try{
-     if(target.isValid&&target.getGameMode()===GameMode.survival){
-      target.setGameMode(GameMode.creative);
-      target.sendMessage("§5[THE WORLD] §fThere. Your little freedom is returned. For now.");
-     }
-    }catch{}
-   },duration);
-  }else{
-   target.sendMessage("§4[THE WORLD] §fI will not return Creative automatically. You can change your mode yourself.");
-  }
+    try{if(target.isValid&&target.getGameMode()===GameMode.survival){target.setGameMode(GameMode.creative);target.sendMessage("§5[THE WORLD] §fThere. Your little freedom is returned. For now.");}}catch{}
+   },CONFIG.creativeIntrusionDurationTicks??6000);
+  }else target.sendMessage("§4[THE WORLD] §fI will not return Creative automatically. You can change your mode yourself.");
   return true;
  }catch{return false;}
 }

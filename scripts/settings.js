@@ -14,9 +14,9 @@ export function getLivingWorldSettings(){
 export function getEvilTuning(){
   const level=getLivingWorldSettings().evilLevel;
   return ({
-    calm:{eventChance:0.10,intrusionChance:0.05,minTier:0,huntChance:0},
-    unsettling:{eventChance:0.20,intrusionChance:0.12,minTier:1,huntChance:0},
-    nightmare:{eventChance:0.28,intrusionChance:0.25,minTier:2,huntChance:0.25},
-    pure_evil:{eventChance:0.42,intrusionChance:0.45,minTier:3,huntChance:0.55}
+    calm:{eventChance:0.12,intrusionChance:0.06,minTier:0,huntChance:0},
+    unsettling:{eventChance:0.22,intrusionChance:0.16,minTier:1,huntChance:0},
+    nightmare:{eventChance:0.36,intrusionChance:0.38,minTier:2,huntChance:0.25},
+    pure_evil:{eventChance:0.48,intrusionChance:0.55,minTier:3,huntChance:0.55}
   })[level];
 }

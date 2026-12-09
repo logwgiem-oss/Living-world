@@ -1,4 +1,4 @@
-import {world,system,GameMode} from "@minecraft/server";
+import {world,system,GameMode,EntityDamageCause} from "@minecraft/server";
 import {pick} from "../core/utils.js";
 import {getWorldState,saveWorldState,recordDecision} from "../memory/worldMemory.js";
 import {tellWorld} from "../communication/messenger.js";
@@ -22,7 +22,7 @@ const EVENTS=[
  ["claim","You are standing in my world. Try to remember that.","hostile",2],
  ["hunt","I have decided this world needs a reminder of who owns it. Keep moving.","hostile",3]
 ];
-const safe=(p,c)=>{try{p.runCommand(c);}catch{}};
+const safe=(p,c)=>{try{p.runCommand(c);}catch{}};\nlet lastJudgmentAt=0;\nfunction attemptJudgment(players,state,now){\n if(!CONFIG.allowPlayerDefeat||getLivingWorldSettings().evilLevel!=="pure_evil"||now-lastJudgmentAt<1200000||Math.random()>0.08)return false;\n const eligible=players.filter(p=>{try{return p.isValid&&[GameMode.survival,GameMode.adventure].includes(p.getGameMode());}catch{return false;}});\n if(!eligible.length)return false;\n const target=pick(eligible);lastJudgmentAt=now;\n state.mood="hostile";state.lastEventAt=now;state.events=state.events||[];\n state.events.push({id:"judgment",text:"The World pronounced judgment on "+target.name+".",at:now});state.events=state.events.slice(-60);saveWorldState(state);\n tellWorld("I have considered what this world requires. "+target.name+" has been chosen. You may watch, but you cannot appeal.");\n safe(target,"title @s title §4JUDGMENT");safe(target,"title @s subtitle §8You were warned. This is my decision.");safe(target,"playsound ambient.cave @s ~ ~ ~ 1 0.25");safe(target,"effect @s darkness 4 0 true");\n recordDecision("The World selected "+target.name+" for a rare in-game judgment.","world_judgment");\n system.runTimeout(()=>{try{if(target.isValid&&[GameMode.survival,GameMode.adventure].includes(target.getGameMode()))target.applyDamage(1000,{cause:EntityDamageCause.magic});}catch{}} ,80);\n return true;\n}
 function perform(id,players){
  for(const p of players){
   if(id==="whisper"){safe(p,"playsound ambient.cave @s ~ ~ ~ 0.9 0.55");safe(p,"particle minecraft:basic_smoke_particle ~ ~1 ~");}
@@ -76,7 +76,7 @@ function attemptCreativeIntrusion(players,state,now){
 export function startEvent(){
  const state=getWorldState(),now=Date.now(),players=world.getAllPlayers();
  if(!players.length||now-(state.lastEventAt||0)<(CONFIG.horrorEventCooldownMs??90000))return null;
- if(attemptCreativeIntrusion(players,state,now))return "creative_intrusion";
+ if(attemptCreativeIntrusion(players,state,now))return "creative_intrusion";\n if(attemptJudgment(players,state,now))return "judgment";
  const tuning=getEvilTuning();
  const pool=EVENTS.filter(([,line,mood,tier])=>tier<=tuning.minTier);
  const [id,line,mood]=pick(pool);

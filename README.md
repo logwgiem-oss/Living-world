@@ -35,3 +35,11 @@ On Pure Evil, when player defeat is enabled, The World has a rare chance to sele
 ## Death announcements
 
 The pack listens for player death events and posts a short in-world announcement describing the reported damage cause where available. Deaths caused by The World's Judgment receive a distinct World-authored announcement. These are chat announcements; Bedrock's built-in death-screen text remains controlled by Minecraft and is not replaced by the behaviour pack.
+
+### Creative-to-Survival intrusion tuning
+
+Creative intrusions are enabled by default and can now occur more often at every evil level: Calm 5%, Unsettling 12%, Nightmare 25%, and Pure Evil 45% per eligible event opportunity. A 10-minute cooldown prevents repeated mode changes. The affected player is switched to Survival for the configured five-minute duration; if automatic return is enabled, the pack restores Creative afterward. If automatic return is disabled, the player remains in Survival until they change modes themselves.
+
+### Custom damage reason
+
+Bedrock's `/damage` command only accepts Minecraft's built-in damage-cause values; it does not accept arbitrary custom cause text. The pack therefore keeps the engine damage cause as `magic` for The World's Judgment and adds the custom in-world explanation to The World's chat announcement.

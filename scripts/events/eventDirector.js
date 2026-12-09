@@ -67,7 +67,7 @@ function perform(id,players){
  }
 }
 function attemptCreativeIntrusion(players,state,now){
- if(!CONFIG.enableCreativeIntrusions)return false;
+ if(!getLivingWorldSettings().enableCreativeIntrusions)return false;
  const tuning=getEvilTuning(),cooldown=CONFIG.creativeIntrusionCooldownMs??480000;
  if(now-(state.lastModeShiftAt||0)<cooldown)return false;
  const creativePlayers=players.filter(p=>{try{return p.getGameMode()===GameMode.creative;}catch{return false;}});

@@ -6,21 +6,21 @@
   "header": {
     "name": "Living World",
     "description": "Locally generated world intelligence with configurable horror intensity",
-    "uuid": "c2f7418a-9d36-4b05-a1e8-73f0c6d29451",
+    "uuid": "a7d2c941-6e35-4b80-9f12-53c8e1a74620",
     "version": "1.0.27",
     "min_engine_version": "1.21.130"
   },
   "modules": [
     {
       "type": "data",
-      "uuid": "8b5e2d91-4a73-46c0-b9f2-15d8a6347e20",
+      "uuid": "d4b891e6-2f73-45a0-bc19-68e2f5a73194",
       "version": "1.0.27"
     },
     {
       "type": "script",
       "language": "javascript",
       "entry": "scripts/main.js",
-      "uuid": "f6a193c8-2e54-47b1-8d09-63c5e7a2418f",
+      "uuid": "5c0e7a32-9b64-41d8-a5f3-27e1c9b64085",
       "version": "1.0.27"
     }
   ],
@@ -46,6 +46,16 @@
         {"name": "pure_evil", "text": "Pure Evil"}
       ],
       "default": "nightmare"
+    },
+    {
+      "type": "toggle",
+      "text": "Enable Creative intrusions",
+      "name": "livingworld:enable_creative_intrusions",
+      "default": true
+    },
+    {
+      "type": "label",
+      "text": "When enabled, The World may temporarily move Creative players into Survival."
     },
     {
       "type": "toggle",

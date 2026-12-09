@@ -28,7 +28,7 @@ export function registerDeathAnnouncements(){
       return;
     }
     const cause=String(event.damageSource?.cause||"none").toLowerCase();
-    const description=CAUSES[cause]||cause.replaceAll("_"," ");
+    const description=CAUSES[cause]||cause.split("_").join(" ");
     const attacker=event.damageSource?.damagingEntity;
     const detail=attacker&&attacker.id!==player.id?" by "+(attacker.name||"another entity"):"";
     tellWorld("§8[THE WORLD] §7"+player.name+" fell to "+description+detail+". I saw everything.");

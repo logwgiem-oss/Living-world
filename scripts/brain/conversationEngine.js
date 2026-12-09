@@ -18,11 +18,11 @@ function learn(player,profile,message){
 }
 function runActionPlan(player,profile,actions){
   const results=[];
-  for(const item of actions){
-    const result=requestAction(player,profile,item.action,{itemId:item.itemId,count:item.count,structure:item.structure,structureName:item.structureName});
+  for(const item of actions.slice(0,8)){
+    const result=requestAction(player,profile,item.action,{itemId:item.itemId,count:item.count,structure:item.structure,structureName:item.structureName,command:item.command});
     results.push((result.ok?"Done: ":"Refused: ")+result.message);
-    if(!result.ok)break;
   }
+  if(actions.length>8)results.push("I handled the first eight requested actions to keep the world responsive.");
   tellPlayer(player,results.join(" "));
   remember(player,profile,"A multi-action request was processed: "+results.join(" | "),"request",2);
 }

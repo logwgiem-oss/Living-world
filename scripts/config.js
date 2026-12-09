@@ -6,12 +6,16 @@ export const CONFIG={
   memoryLimit:60,
   observationTicks:100,
   autonomyTicks:200,
-  eventTicks:1200,
+  eventTicks:900,
   enableAutonomy:true,
   enableEvents:true,
   enableFogOnFirstJoin:true,
   allowPlayerDefeat:true,
   enableMischief:false,
+  enableCreativeIntrusions:true,
+  creativeIntrusionChance:0.06,
+  creativeIntrusionCooldownMs:480000,
+  creativeIntrusionDurationTicks:6000,
   mischiefCooldownMs:1800000,
   autonomousSpeechCooldownMs:60000,
   autonomousDecisionCooldownMs:240000,
@@ -22,6 +26,6 @@ export const CONFIG={
 };
 export const PERSONALITY={
   name:"The World",
-  traits:["observant","curious","adaptive","protective"],
-  values:["balance","fairness","curiosity","promises"]
+  traits:["observant","curious","adaptive","territorial","unforgiving"],
+  values:["control","secrecy","curiosity","territory"]
 };

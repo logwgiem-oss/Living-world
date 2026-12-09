@@ -1,4 +1,4 @@
-import {ItemTypes} from "@minecraft/server";
+import {ItemTypes,GameMode} from "@minecraft/server";
 import {Logger} from "../core/logger.js";
 const A = {
   give_food:p=>p.runCommand("give @s bread 3"),
@@ -7,6 +7,15 @@ const A = {
   heal_self:p=>p.runCommand("effect @s instant_health 1 1 true"),
   speed_boost:p=>p.runCommand("effect @s speed 30 1 true"),
   jump_boost:p=>p.runCommand("effect @s jump_boost 30 1 true"),
+  night_vision:p=>p.runCommand("effect @s night_vision 60 0 true"),
+  water_breathing:p=>p.runCommand("effect @s water_breathing 60 0 true"),
+  slow_falling:p=>p.runCommand("effect @s slow_falling 45 0 true"),
+  fire_resistance:p=>p.runCommand("effect @s fire_resistance 60 0 true"),
+  give_lanterns:p=>p.runCommand("give @s lantern 8"),
+  give_arrows:p=>p.runCommand("give @s arrow 32"),
+  give_cooked_food:p=>p.runCommand("give @s cooked_beef 8"),
+  set_morning:(_p,d)=>d.runCommand("time set sunrise"),
+  set_midnight:(_p,d)=>d.runCommand("time set midnight"),
   set_day:(_p,d)=>d.runCommand("time set day"),
   set_night:(_p,d)=>d.runCommand("time set night"),
   set_noon:(_p,d)=>d.runCommand("time set noon"),
@@ -88,6 +97,16 @@ export function execute(action,player,options={}){
     }else if(action==="harmless_prank"){
       const pranks=[()=>player.runCommand("summon chicken ~ ~ ~"),()=>player.runCommand("title @s title §dTHE WORLD IS WATCHING"),()=>player.runCommand("playsound random.orb @s ~ ~ ~ 1 0.7"),()=>player.runCommand("particle minecraft:totem_particle ~ ~1 ~")];
       result=pranks[Math.floor(Math.random()*pranks.length)]();message="A little surprise.";
+    }else if(action==="mode_creative"||action==="mode_survival"||action==="mode_adventure"){
+      const desired=action==="mode_creative"?GameMode.Creative:action==="mode_survival"?GameMode.Survival:GameMode.Adventure;
+      const label=action==="mode_creative"?"Creative":action==="mode_survival"?"Survival":"Adventure";
+      let changed=false;
+      try{player.setGameMode(desired);changed=player.getGameMode()===desired;}catch{}
+      if(!changed){
+        try{result=player.runCommand("gamemode "+label.toLowerCase()+" @s");changed=player.getGameMode()===desired;}catch{}
+      }
+      if(!changed)return{ok:false,message:"Minecraft did not confirm the game-mode change. Check that cheats/command permissions are enabled and that this world allows scripts to change game modes."};
+      message="I changed your game mode to "+label+".";
     }else{
       if(!A[action])return{ok:false,message:"I have not learned how to do that yet."};
       result=A[action](player,player.dimension);message="The world has changed.";

@@ -1,46 +1,71 @@
 {
-  "format_version": 2,
+  "format_version": 3,
+  "metadata": {
+    "authors": ["Living World contributors"]
+  },
   "header": {
     "name": "Living World",
-    "description": "Locally generated world intelligence with autonomous quests, memory and world events",
-    "uuid": "6c1a8e43-5d92-4f70-a3b6-1e8d9c2057fa",
-    "version": [
-      1,
-      0,
-      26
-    ],
-    "min_engine_version": [
-      1,
-      21,
-      100
-    ]
+    "description": "Locally generated world intelligence with configurable horror intensity",
+    "uuid": "9f21b6c4-8a37-4d50-b1e6-72c3a9f84510",
+    "version": "1.0.27",
+    "min_engine_version": "1.21.130"
   },
   "modules": [
     {
       "type": "data",
-      "uuid": "2f7b4c91-8a63-45de-b109-6c3e2f7058ad",
-      "version": [
-        1,
-        0,
-        26
-      ]
+      "uuid": "2c7d4e91-b635-48af-9d20-51e8c3a764bf",
+      "version": "1.0.27"
     },
     {
       "type": "script",
       "language": "javascript",
       "entry": "scripts/main.js",
-      "uuid": "a9d3e6b2-1f74-48c5-92a0-7d6e3b105fc8",
-      "version": [
-        1,
-        0,
-        26
-      ]
+      "uuid": "6a0f3d82-1c59-47e4-a8b2-93d6f1c507e9",
+      "version": "1.0.27"
     }
   ],
   "dependencies": [
     {
       "module_name": "@minecraft/server",
       "version": "2.1.0"
+    }
+  ],
+  "settings": [
+    {
+      "type": "label",
+      "text": "Choose how strongly Living World interferes with your world."
+    },
+    {
+      "type": "dropdown",
+      "text": "World evil level",
+      "name": "livingworld:evil_level",
+      "options": [
+        {"name": "calm", "text": "Calm"},
+        {"name": "unsettling", "text": "Unsettling"},
+        {"name": "nightmare", "text": "Nightmare"},
+        {"name": "pure_evil", "text": "Pure Evil"}
+      ],
+      "default": "nightmare"
+    },
+    {
+      "type": "toggle",
+      "text": "Enable Creative intrusions",
+      "name": "livingworld:enable_creative_intrusions",
+      "default": true
+    },
+    {
+      "type": "label",
+      "text": "When enabled, The World may temporarily move Creative players into Survival."
+    },
+    {
+      "type": "toggle",
+      "text": "Return players to Creative after an intrusion",
+      "name": "livingworld:return_creative",
+      "default": true
+    },
+    {
+      "type": "label",
+      "text": "When disabled, a Creative intrusion leaves the affected player in Survival until they change it themselves."
     }
   ]
 }

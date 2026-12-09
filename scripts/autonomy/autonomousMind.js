@@ -9,6 +9,7 @@ import {getWorldState,saveWorldState,recordDecision,recordDiscovery} from "../me
 import {runAutonomousWorldAction} from "./worldActions.js";
 
 const spoke=new Map();
+const recentThoughts=new Map();
 let lastQuestCheck=0;
 const choose=a=>a[Math.floor(Math.random()*a.length)];
 

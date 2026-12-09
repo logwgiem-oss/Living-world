@@ -8,7 +8,7 @@ export function startSchedulers(){
   system.runInterval(()=>observePlayers(),CONFIG.observationTicks);
   system.runInterval(()=>thinkAutonomously(),200);
   if(CONFIG.enableEvents){
-    system.runInterval(()=>tryCreativeIntrusion(),CONFIG.eventTicks);
+    system.runInterval(()=>tryCreativeIntrusion(),200);
     system.runInterval(()=>{if(Math.random()<getEvilTuning().eventChance)startEvent();},CONFIG.eventTicks);
   }
 }

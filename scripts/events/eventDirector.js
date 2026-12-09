@@ -68,7 +68,7 @@ function perform(id,players){
 }
 function attemptCreativeIntrusion(players,state,now){
  if(!CONFIG.enableCreativeIntrusions)return false;
- const tuning=getEvilTuning(),cooldown=CONFIG.creativeIntrusionCooldownMs??1200000;
+ const tuning=getEvilTuning(),cooldown=CONFIG.creativeIntrusionCooldownMs??480000;
  if(now-(state.lastModeShiftAt||0)<cooldown)return false;
  const creativePlayers=players.filter(p=>{try{return p.getGameMode()===GameMode.creative;}catch{return false;}});
  if(!creativePlayers.length||Math.random()>tuning.intrusionChance)return false;
@@ -93,10 +93,13 @@ function attemptCreativeIntrusion(players,state,now){
   return true;
  }catch{return false;}
 }
+export function tryCreativeIntrusion(){
+ const state=getWorldState(),now=Date.now(),players=world.getAllPlayers();
+ return attemptCreativeIntrusion(players,state,now);
+}
 export function startEvent(){
  const state=getWorldState(),now=Date.now(),players=world.getAllPlayers();
  if(!players.length||now-(state.lastEventAt||0)<(CONFIG.horrorEventCooldownMs??90000))return null;
- if(attemptCreativeIntrusion(players,state,now))return "creative_intrusion";
  if(attemptJudgment(players,state,now))return "judgment";
  const tuning=getEvilTuning();
  const pool=EVENTS.filter(([,line,mood,tier])=>tier<=tuning.minTier);

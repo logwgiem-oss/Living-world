@@ -29,11 +29,11 @@ let lastJudgmentAt=0;
 const creativeSince=new Map();
 function changePlayerMode(player,mode){
  try{player.setGameMode(mode);if(player.getGameMode()===mode)return true;}catch{}
- try{player.runCommand("gamemode "+(mode===GameMode.creative?"creative":"survival")+" @s");return player.getGameMode()===mode;}catch{return false;}
+ try{player.runCommand("gamemode "+(mode===GameMode.Creative?"creative":"survival")+" @s");return player.getGameMode()===mode;}catch{return false;}
 }
 function attemptJudgment(players,state,now){
  if(!CONFIG.allowPlayerDefeat||getLivingWorldSettings().evilLevel!=="pure_evil"||now-lastJudgmentAt<1200000||Math.random()>0.08)return false;
- const eligible=players.filter(p=>{try{return p.isValid&&[GameMode.survival,GameMode.adventure].includes(p.getGameMode());}catch{return false;}});
+ const eligible=players.filter(p=>{try{return p.isValid&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode());}catch{return false;}});
  if(!eligible.length)return false;
  const target=pick(eligible);lastJudgmentAt=now;
  state.mood="hostile";state.lastEventAt=now;state.events=state.events||[];
@@ -41,7 +41,7 @@ function attemptJudgment(players,state,now){
  tellWorld("I have considered what this world requires. "+target.name+" has been chosen. You may watch, but you cannot appeal.");
  safe(target,"title @s title §4JUDGMENT");safe(target,"title @s subtitle §8You were warned. This is my decision.");safe(target,"playsound ambient.cave @s ~ ~ ~ 1 0.25");safe(target,"effect @s darkness 4 0 true");
  recordDecision("The World selected "+target.name+" for a rare in-game judgment.","world_judgment");
- system.runTimeout(()=>{try{if(target.isValid&&[GameMode.survival,GameMode.adventure].includes(target.getGameMode())){markWorldJudgment(target,"The World decided your place in this world had ended.");target.applyDamage(1000,{cause:EntityDamageCause.magic});}}catch{}} ,80);
+ system.runTimeout(()=>{try{if(target.isValid&&[GameMode.Survival,GameMode.Adventure].includes(target.getGameMode())){markWorldJudgment(target,"The World decided your place in this world had ended.");target.applyDamage(1000,{cause:EntityDamageCause.magic});}}catch{}} ,80);
  return true;
 }
 function perform(id,players){
@@ -70,7 +70,7 @@ function perform(id,players){
 function attemptCreativeIntrusion(players,state,now){
  if(!getLivingWorldSettings().enableCreativeIntrusions)return false;
  const cooldown=CONFIG.creativeIntrusionCooldownMs??480000;
- const creativePlayers=players.filter(p=>{try{return p.getGameMode()===GameMode.creative;}catch{return false;}});
+ const creativePlayers=players.filter(p=>{try{return p.getGameMode()===GameMode.Creative;}catch{return false;}});
  const activeIds=new Set(creativePlayers.map(p=>p.id));
  for(const id of creativeSince.keys())if(!activeIds.has(id))creativeSince.delete(id);
  for(const player of creativePlayers)if(!creativeSince.has(player.id))creativeSince.set(player.id,now);
@@ -79,7 +79,7 @@ function attemptCreativeIntrusion(players,state,now){
  if(!readyPlayers.length)return false;
  const target=pick(readyPlayers);
  try{
-  if(!changePlayerMode(target,GameMode.survival)){
+  if(!changePlayerMode(target,GameMode.Survival)){
    target.sendMessage("§4[THE WORLD] §fI tried to take Creative mode, but Minecraft refused the change. Check world permissions and cheats.");
    creativeSince.set(target.id,now);
    return false;
@@ -97,7 +97,7 @@ function attemptCreativeIntrusion(players,state,now){
   recordDecision("The World briefly changed "+target.name+" from Creative to Survival.","creative_intrusion");
   if(getLivingWorldSettings().returnCreative){
    system.runTimeout(()=>{
-    try{if(target.isValid&&target.getGameMode()===GameMode.survival){if(changePlayerMode(target,GameMode.creative))target.sendMessage("§5[THE WORLD] §fThere. Your little freedom is returned. For now.");}}catch{}
+    try{if(target.isValid&&target.getGameMode()===GameMode.Survival){if(changePlayerMode(target,GameMode.Creative))target.sendMessage("§5[THE WORLD] §fThere. Your little freedom is returned. For now.");}}catch{}
    },CONFIG.creativeIntrusionDurationTicks??6000);
   }else target.sendMessage("§4[THE WORLD] §fI will not return Creative automatically. You can change your mode yourself.");
   return true;

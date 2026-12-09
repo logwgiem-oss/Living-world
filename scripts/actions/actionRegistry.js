@@ -98,7 +98,7 @@ export function execute(action,player,options={}){
       const pranks=[()=>player.runCommand("summon chicken ~ ~ ~"),()=>player.runCommand("title @s title §dTHE WORLD IS WATCHING"),()=>player.runCommand("playsound random.orb @s ~ ~ ~ 1 0.7"),()=>player.runCommand("particle minecraft:totem_particle ~ ~1 ~")];
       result=pranks[Math.floor(Math.random()*pranks.length)]();message="A little surprise.";
     }else if(action==="mode_creative"||action==="mode_survival"||action==="mode_adventure"){
-      const desired=action==="mode_creative"?GameMode.creative:action==="mode_survival"?GameMode.survival:GameMode.adventure;
+      const desired=action==="mode_creative"?GameMode.Creative:action==="mode_survival"?GameMode.Survival:GameMode.Adventure;
       const label=action==="mode_creative"?"Creative":action==="mode_survival"?"Survival":"Adventure";
       let changed=false;
       try{player.setGameMode(desired);changed=player.getGameMode()===desired;}catch{}

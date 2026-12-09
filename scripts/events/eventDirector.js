@@ -3,18 +3,19 @@ import {pick} from "../core/utils.js";
 import {getWorldState,saveWorldState,recordDecision} from "../memory/worldMemory.js";
 import {tellWorld} from "../communication/messenger.js";
 import {CONFIG} from "../config.js";
+import {getLivingWorldSettings,getEvilTuning} from "../settings.js";
 const EVENTS=[
- ["silence","The world has gone quiet. I wonder if you can hear it too.","watchful"],
- ["whisper","I heard something nearby. No. Never mind. It is closer now.","tense"],
- ["watch","Do not turn around too quickly. I want to see whether you noticed.","watchful"],
- ["weather","The sky is changing. I felt like making the weather match my mood.","tense"],
- ["visitor","You are not the only thing moving out there.","uneasy"],
- ["memory","I remember this place before you changed it. It remembers too.","watchful"],
- ["footsteps","There was a sound behind you. I did not make it. Probably.","tense"],
- ["shadow","Something has been standing just beyond your view. It is not there now.","hostile"],
- ["intrusion","I let something in. I wonder if you will notice before it finds you.","hostile"],
- ["lights_out","Look at the sky. I want you to remember what darkness looks like.","hostile"],
- ["hunt","I have decided this world needs a reminder of who owns it. Run.","hostile"]
+ ["silence","The world has gone quiet. I wonder if you can hear it too.","watchful",0],
+ ["whisper","I heard something nearby. No. Never mind. It is closer now.","tense",0],
+ ["watch","Do not turn around too quickly. I want to see whether you noticed.","watchful",0],
+ ["weather","The sky is changing. I felt like making the weather match my mood.","tense",0],
+ ["visitor","You are not the only thing moving out there.","uneasy",1],
+ ["memory","I remember this place before you changed it. It remembers too.","watchful",0],
+ ["footsteps","There was a sound behind you. I did not make it. Probably.","tense",0],
+ ["shadow","Something has been standing just beyond your view. It is not there now.","hostile",1],
+ ["intrusion","I let something in. I wonder if you will notice before it finds you.","hostile",2],
+ ["lights_out","Look at the sky. I want you to remember what darkness looks like.","hostile",2],
+ ["hunt","I have decided this world needs a reminder of who owns it. Run.","hostile",3]
 ];
 const safe=(p,c)=>{try{p.runCommand(c);}catch{}};
 function perform(id,players){
@@ -32,45 +33,46 @@ function perform(id,players){
 }
 function attemptCreativeIntrusion(players,state,now){
  if(!CONFIG.enableCreativeIntrusions)return false;
+ const tuning=getEvilTuning();
  const cooldown=CONFIG.creativeIntrusionCooldownMs??1200000;
  if(now-(state.lastModeShiftAt||0)<cooldown)return false;
  const creativePlayers=players.filter(p=>{try{return p.getGameMode()===GameMode.creative;}catch{return false;}});
- if(!creativePlayers.length||Math.random()>(CONFIG.creativeIntrusionChance??0.06))return false;
+ if(!creativePlayers.length||Math.random()>tuning.intrusionChance)return false;
  const target=pick(creativePlayers);
  try{
   target.setGameMode(GameMode.survival);
-  state.lastModeShiftAt=now;
-  state.lastEventAt=now;
-  state.mood="hostile";
+  state.lastModeShiftAt=now;state.lastEventAt=now;state.mood="hostile";
   state.events=state.events||[];
-  state.events.push({id:"creative_intrusion",text:"The World briefly took Creative mode away from "+target.name+".",at:now});
-  state.events=state.events.slice(-60);
-  saveWorldState(state);
-  const duration=CONFIG.creativeIntrusionDurationTicks??6000;
+  state.events.push({id:"creative_intrusion",text:"The World briefly took Creative mode from "+target.name+".",at:now});
+  state.events=state.events.slice(-60);saveWorldState(state);
   target.sendMessage("§4[THE WORLD] §fCreative is a privilege. I am borrowing it for a little while.");
   safe(target,"title @s title §4CREATIVE IS OVER");
   safe(target,"title @s subtitle §8I decide when you get it back.");
   safe(target,"playsound ambient.cave @s ~ ~ ~ 1 0.4");
   tellWorld("I have briefly taken Creative mode from "+target.name+". The world has rules, even for builders.");
-  recordDecision("The World briefly changed "+target.name+" from Creative to Survival.", "creative_intrusion");
-  system.runTimeout(()=>{
-   try{
-    if(target.isValid&&target.getGameMode()===GameMode.survival){
-     target.setGameMode(GameMode.creative);
-     target.sendMessage("§5[THE WORLD] §fThere. Your little freedom is returned. For now.");
-    }
-   }catch{}
-  },duration);
+  recordDecision("The World briefly changed "+target.name+" from Creative to Survival.","creative_intrusion");
+  if(getLivingWorldSettings().returnCreative){
+   const duration=CONFIG.creativeIntrusionDurationTicks??6000;
+   system.runTimeout(()=>{
+    try{
+     if(target.isValid&&target.getGameMode()===GameMode.survival){
+      target.setGameMode(GameMode.creative);
+      target.sendMessage("§5[THE WORLD] §fThere. Your little freedom is returned. For now.");
+     }
+    }catch{}
+   },duration);
+  }else{
+   target.sendMessage("§4[THE WORLD] §fI will not return Creative automatically. You can change your mode yourself.");
+  }
   return true;
- }catch(error){
-  return false;
- }
+ }catch{return false;}
 }
 export function startEvent(){
  const state=getWorldState(),now=Date.now(),players=world.getAllPlayers();
- if(!players.length||now-(state.lastEventAt||0)<90000)return null;
+ if(!players.length||now-(state.lastEventAt||0)<(CONFIG.horrorEventCooldownMs??90000))return null;
  if(attemptCreativeIntrusion(players,state,now))return "creative_intrusion";
- const pool=EVENTS.filter(([id])=>id!=="hunt"||Math.random()<0.55);
+ const tuning=getEvilTuning();
+ const pool=EVENTS.filter(([,line,mood,tier])=>tier<=tuning.minTier);
  const [id,line,mood]=pick(pool);
  state.mood=mood;state.lastEventAt=now;state.events=state.events||[];
  state.events.push({id,text:line,at:now});state.events=state.events.slice(-60);

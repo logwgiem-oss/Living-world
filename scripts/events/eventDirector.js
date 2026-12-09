@@ -26,6 +26,7 @@ const EVENTS=[
 ];
 const safe=(p,c)=>{try{p.runCommand(c);}catch{}};
 let lastJudgmentAt=0;
+const creativeSince=new Map();
 function changePlayerMode(player,mode){
  try{player.setGameMode(mode);if(player.getGameMode()===mode)return true;}catch{}
  try{player.runCommand("gamemode "+(mode===GameMode.creative?"creative":"survival")+" @s");return player.getGameMode()===mode;}catch{return false;}
@@ -68,13 +69,22 @@ function perform(id,players){
 }
 function attemptCreativeIntrusion(players,state,now){
  if(!getLivingWorldSettings().enableCreativeIntrusions)return false;
- const tuning=getEvilTuning(),cooldown=CONFIG.creativeIntrusionCooldownMs??480000;
- if(now-(state.lastModeShiftAt||0)<cooldown)return false;
+ const cooldown=CONFIG.creativeIntrusionCooldownMs??480000;
  const creativePlayers=players.filter(p=>{try{return p.getGameMode()===GameMode.creative;}catch{return false;}});
- if(!creativePlayers.length||Math.random()>tuning.intrusionChance)return false;
- const target=pick(creativePlayers);
+ const activeIds=new Set(creativePlayers.map(p=>p.id));
+ for(const id of creativeSince.keys())if(!activeIds.has(id))creativeSince.delete(id);
+ for(const player of creativePlayers)if(!creativeSince.has(player.id))creativeSince.set(player.id,now);
+ if(!creativePlayers.length||now-(state.lastModeShiftAt||0)<cooldown)return false;
+ const readyPlayers=creativePlayers.filter(p=>now-(creativeSince.get(p.id)||now)>=90000);
+ if(!readyPlayers.length)return false;
+ const target=pick(readyPlayers);
  try{
-  if(!changePlayerMode(target,GameMode.survival))return false;
+  if(!changePlayerMode(target,GameMode.survival)){
+   target.sendMessage("§4[THE WORLD] §fI tried to take Creative mode, but Minecraft refused the change. Check world permissions and cheats.");
+   creativeSince.set(target.id,now);
+   return false;
+  }
+  creativeSince.delete(target.id);
   state.lastModeShiftAt=now;state.lastEventAt=now;state.mood="hostile";
   state.events=state.events||[];
   state.events.push({id:"creative_intrusion",text:"The World briefly took Creative mode from "+target.name+".",at:now});

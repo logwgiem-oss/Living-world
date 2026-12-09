@@ -35,7 +35,7 @@ function attemptJudgment(players,state,now){
  tellWorld("I have considered what this world requires. "+target.name+" has been chosen. You may watch, but you cannot appeal.");
  safe(target,"title @s title §4JUDGMENT");safe(target,"title @s subtitle §8You were warned. This is my decision.");safe(target,"playsound ambient.cave @s ~ ~ ~ 1 0.25");safe(target,"effect @s darkness 4 0 true");
  recordDecision("The World selected "+target.name+" for a rare in-game judgment.","world_judgment");
- system.runTimeout(()=>{try{if(target.isValid&&[GameMode.survival,GameMode.adventure].includes(target.getGameMode())){markWorldJudgment(target);target.applyDamage(1000,{cause:EntityDamageCause.magic});}}catch{}} ,80);
+ system.runTimeout(()=>{try{if(target.isValid&&[GameMode.survival,GameMode.adventure].includes(target.getGameMode())){markWorldJudgment(target,"The World decided your place in this world had ended.");target.applyDamage(1000,{cause:EntityDamageCause.magic});}}catch{}} ,80);
  return true;
 }
 function perform(id,players){

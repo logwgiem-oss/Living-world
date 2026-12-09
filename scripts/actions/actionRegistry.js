@@ -1,4 +1,4 @@
-import {ItemTypes} from "@minecraft/server";
+import {ItemTypes,GameMode} from "@minecraft/server";
 import {Logger} from "../core/logger.js";
 const A = {
   give_food:p=>p.runCommand("give @s bread 3"),
@@ -97,6 +97,16 @@ export function execute(action,player,options={}){
     }else if(action==="harmless_prank"){
       const pranks=[()=>player.runCommand("summon chicken ~ ~ ~"),()=>player.runCommand("title @s title §dTHE WORLD IS WATCHING"),()=>player.runCommand("playsound random.orb @s ~ ~ ~ 1 0.7"),()=>player.runCommand("particle minecraft:totem_particle ~ ~1 ~")];
       result=pranks[Math.floor(Math.random()*pranks.length)]();message="A little surprise.";
+    }else if(action==="mode_creative"||action==="mode_survival"||action==="mode_adventure"){
+      const desired=action==="mode_creative"?GameMode.creative:action==="mode_survival"?GameMode.survival:GameMode.adventure;
+      const label=action==="mode_creative"?"Creative":action==="mode_survival"?"Survival":"Adventure";
+      let changed=false;
+      try{player.setGameMode(desired);changed=player.getGameMode()===desired;}catch{}
+      if(!changed){
+        try{result=player.runCommand("gamemode "+label.toLowerCase()+" @s");changed=player.getGameMode()===desired;}catch{}
+      }
+      if(!changed)return{ok:false,message:"Minecraft did not confirm the game-mode change. Check that cheats/command permissions are enabled and that this world allows scripts to change game modes."};
+      message="I changed your game mode to "+label+".";
     }else{
       if(!A[action])return{ok:false,message:"I have not learned how to do that yet."};
       result=A[action](player,player.dimension);message="The world has changed.";

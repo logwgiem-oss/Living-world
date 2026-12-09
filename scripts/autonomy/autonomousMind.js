@@ -6,6 +6,7 @@ import {observeWorld} from "../observation/observer.js";
 import {updateMood} from "../personality/personality.js";
 import {createWorldQuest,updateWorldQuest} from "../events/questEngine.js";
 import {getWorldState,saveWorldState,recordDecision,recordDiscovery} from "../memory/worldMemory.js";
+import {runAutonomousWorldAction} from "./worldActions.js";
 
 const spoke=new Map();
 let lastQuestCheck=0;
@@ -58,6 +59,7 @@ export function thinkAutonomously(){
  const players=world.getAllPlayers();if(!players.length)return;
  const now=Date.now(),observation=observeWorld();
  makeWorldDecision(observation,now);
+ runAutonomousWorldAction(players,now);
  if(now-lastQuestCheck>30000){lastQuestCheck=now;for(const player of players){updateWorldQuest(player);createWorldQuest(player);}}
  const cooldown=CONFIG.autonomousSpeechCooldownMs??60000;
  const eligible=players.filter(player=>{const profile=loadProfile(player),last=Math.max(spoke.get(player.id)??0,profile.lastWorldContact??0);return now-last>=cooldown;});

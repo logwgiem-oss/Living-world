@@ -5,6 +5,7 @@ import {tellPlayer} from "../communication/messenger.js";
 
 let lastActionAt=0;
 let actionIndex=0;
+const recentTaunts=[];
 const safe=(player,command)=>{try{player.runCommand(command);return true;}catch{return false;}};
 const choose=items=>items[Math.floor(Math.random()*items.length)];
 
@@ -37,6 +38,12 @@ export function runAutonomousWorldAction(players,now=Date.now()){
  const description=runAction(player,level);
  lastActionAt=now;
  recordDecision("The World acted without being asked: "+description,"autonomous_world_action");
- if(level!=="calm"&&Math.random()<0.65)tellPlayer(player,"§4[THE WORLD] §f"+choose(["Did you see that?","I can change more than the weather.","You are not the one deciding what happens here.","I wanted to see how you would react."]));
+ if(level!=="calm"&&Math.random()<0.65){
+  const taunts=["Did you see that?","I can change more than the weather.","You are not the one deciding what happens here.","I wanted to see how you would react.","That was deliberate. Remember it.","You noticed. Good. I wondered if you would.","I changed one small thing. I can change more."];
+  const fresh=taunts.filter(line=>!recentTaunts.includes(line));
+  const line=choose(fresh.length?fresh:taunts);
+  recentTaunts.push(line);if(recentTaunts.length>4)recentTaunts.shift();
+  tellPlayer(player,"§4[THE WORLD] §f"+line);
+}
  return true;
 }

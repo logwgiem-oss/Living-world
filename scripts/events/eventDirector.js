@@ -6,6 +6,7 @@ import {CONFIG} from "../config.js";
 import {getLivingWorldSettings,getEvilTuning} from "../settings.js";
 import {markWorldJudgment} from "../deathAnnouncements.js";
 
+const recentEventIds=[];
 const EVENTS=[
  ["silence","The world has gone quiet. I wonder if you can hear it too.","watchful",0],
  ["whisper","I heard something nearby. No. Never mind. It is closer now.","tense",0],

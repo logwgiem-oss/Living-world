@@ -5,12 +5,12 @@ const FIXED = [
   ["give_food", /\b(?:feed me|i(?:'m| am) hungry|give me food|bring me food)\b/],
   ["heal_self", /\b(?:heal me|restore my health|i need healing)\b/],
   ["set_day", /\b(?:make it|set it to|change it to) day(?:time)?\b|\bbring (?:the )?sun up\b/],
-  ["set_night", /\b(?:make it|set it to|change it to) night\b|\bmake it midnight\b/],
+  ["set_night", /\b(?:make it|set it to|change it to) night\b|\bmake it midnight\b|^night$/],
   ["set_noon", /\b(?:make it|set it to) noon\b/],
   ["set_sunset", /\b(?:make it|set it to) sunset\b/],
   ["weather_clear", /\b(?:clear (?:the )?weather|stop (?:the )?rain|make it sunny)\b/],
-  ["weather_rain", /\b(?:make it rain|start raining|bring (?:the )?rain)\b/],
-  ["weather_thunder", /\b(?:make (?:a )?storm|start (?:a )?thunderstorm)\b/],
+  ["weather_rain", /\b(?:make it rain|start raining|bring (?:the )?rain)\b|^rain$/],
+  ["weather_thunder", /\b(?:make (?:a )?storm|start (?:a )?thunderstorm|make it thunder|bring the thunder)\b|^thunder(?:storm)?$/],
   ["night_vision", /\b(?:give me night vision|let me see in the dark|make me see in darkness)\b/],
   ["water_breathing", /\b(?:give me water breathing|let me breathe underwater)\b/],
   ["slow_falling", /\b(?:give me slow falling|make me fall slowly|help me glide down)\b/],
@@ -91,7 +91,7 @@ function detectSingle(text){
 }
 export function detectIntent(message){
   const parsed=parseLanguage(message),text=parsed.text;
-  const parts=text.split(/\s+(?:and then|then|and)\s+/).filter(Boolean);
+  const parts=text.split(/\s+(?:and then|then|and|also|plus)\s+|,\s*/).filter(Boolean);
   const actions=[];
   for(const part of parts){
     const found=detectSingle(part);

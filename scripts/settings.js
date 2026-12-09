@@ -1,12 +1,13 @@
 import {world} from "@minecraft/server";
 
-const DEFAULTS={evilLevel:"nightmare",returnCreative:true};
+const DEFAULTS={evilLevel:"nightmare",enableCreativeIntrusions:true,returnCreative:true};
 export function getLivingWorldSettings(){
   try{
     const values=typeof world.getPackSettings==="function"?world.getPackSettings():{};
     const evilLevel=["calm","unsettling","nightmare","pure_evil"].includes(values["livingworld:evil_level"])?values["livingworld:evil_level"]:DEFAULTS.evilLevel;
+    const enableCreativeIntrusions=typeof values["livingworld:enable_creative_intrusions"]==="boolean"?values["livingworld:enable_creative_intrusions"]:DEFAULTS.enableCreativeIntrusions;
     const returnCreative=typeof values["livingworld:return_creative"]==="boolean"?values["livingworld:return_creative"]:DEFAULTS.returnCreative;
-    return {evilLevel,returnCreative};
+    return {evilLevel,enableCreativeIntrusions,returnCreative};
   }catch{
     return {...DEFAULTS};
   }

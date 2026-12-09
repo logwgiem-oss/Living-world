@@ -2,8 +2,8 @@ import {world} from "@minecraft/server";
 import {tellWorld} from "./communication/messenger.js";
 
 const worldJudgments=new Map();
-export function markWorldJudgment(player){
-  try{worldJudgments.set(player.id,Date.now());}catch{}
+export function markWorldJudgment(player,reason="The World passed judgment."){
+  try{worldJudgments.set(player.id,{at:Date.now(),reason});}catch{}
 }
 const CAUSES={
   anvil:"a falling anvil", block:"the world itself", contact:"a dangerous surface",
@@ -21,10 +21,10 @@ export function registerDeathAnnouncements(){
   world.afterEvents.entityDie.subscribe(event=>{
     const player=event.deadEntity;
     if(!player||player.typeId!=="minecraft:player")return;
-    const markedAt=worldJudgments.get(player.id)||0;
+    const judgment=worldJudgments.get(player.id);
     worldJudgments.delete(player.id);
-    if(markedAt&&Date.now()-markedAt<10000){
-      tellWorld("§4[THE WORLD] §f"+player.name+" has been judged. I decided this world no longer had room for them.");
+    if(judgment&&Date.now()-judgment.at<10000){
+      tellWorld("§4[THE WORLD] §f"+player.name+" has been judged. "+judgment.reason);
       return;
     }
     const cause=String(event.damageSource?.cause||"none").toLowerCase();

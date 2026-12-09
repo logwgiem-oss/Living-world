@@ -25,3 +25,8 @@ The pack retains its procedural dialogue, player memory, autonomy, validated com
 The World now executes gameplay actions independently during its thinking cycles. Depending on the selected evil level, it can trigger cave ambience and particles, sudden bat appearances, warning titles, rain, midnight thunderstorms, brief darkness pulses, and hostile entities appearing nearby or overhead. These actions are throttled by cooldowns and selected probabilistically so the world does not spam effects every tick.
 
 The command bridge intentionally does not execute arbitrary unrestricted command text. It validates supported command patterns and rejects high-risk or administrative commands that could erase builds, wipe inventories, alter permissions, or disrupt a multiplayer server. The autonomous horror actions use a small, explicit set of in-game commands instead.
+
+
+## The World's judgment
+
+On Pure Evil, when player defeat is enabled, The World has a rare chance to select one player in Survival or Adventure for judgment. It announces its decision, applies a short darkness warning, waits four seconds, and can then inflict lethal in-game magic damage. This is limited to one judgment attempt per 20 minutes and does not target players in Creative or Spectator. Normal Minecraft death and inventory rules apply. This is an intentional horror-game mechanic; use a test world first.

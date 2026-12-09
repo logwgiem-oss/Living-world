@@ -30,3 +30,8 @@ The command bridge intentionally does not execute arbitrary unrestricted command
 ## The World's judgment
 
 On Pure Evil, when player defeat is enabled, The World has a rare chance to select one player in Survival or Adventure for judgment. It announces its decision, applies a short darkness warning, waits four seconds, and can then inflict lethal in-game magic damage. This is limited to one judgment attempt per 20 minutes and does not target players in Creative or Spectator. Normal Minecraft death and inventory rules apply. This is an intentional horror-game mechanic; use a test world first.
+
+
+## Death announcements
+
+The pack listens for player death events and posts a short in-world announcement describing the reported damage cause where available. Deaths caused by The World's Judgment receive a distinct World-authored announcement. These are chat announcements; Bedrock's built-in death-screen text remains controlled by Minecraft and is not replaced by the behaviour pack.

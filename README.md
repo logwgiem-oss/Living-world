@@ -19,3 +19,9 @@ Custom behaviour-pack settings require manifest format version 3 and a sufficien
 ## Existing features
 
 The pack retains its procedural dialogue, player memory, autonomy, validated command bridge and horror events. Destructive command validation remains unchanged. The new horror effects are temporary and do not intentionally delete builds or inventory.
+
+## Autonomous world actions
+
+The World now executes gameplay actions independently during its thinking cycles. Depending on the selected evil level, it can trigger cave ambience and particles, sudden bat appearances, warning titles, rain, midnight thunderstorms, brief darkness pulses, and hostile entities appearing nearby or overhead. These actions are throttled by cooldowns and selected probabilistically so the world does not spam effects every tick.
+
+The command bridge intentionally does not execute arbitrary unrestricted command text. It validates supported command patterns and rejects high-risk or administrative commands that could erase builds, wipe inventories, alter permissions, or disrupt a multiplayer server. The autonomous horror actions use a small, explicit set of in-game commands instead.

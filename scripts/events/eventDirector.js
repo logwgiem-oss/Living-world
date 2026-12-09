@@ -26,6 +26,10 @@ const EVENTS=[
 ];
 const safe=(p,c)=>{try{p.runCommand(c);}catch{}};
 let lastJudgmentAt=0;
+function changePlayerMode(player,mode){
+ try{player.setGameMode(mode);if(player.getGameMode()===mode)return true;}catch{}
+ try{player.runCommand("gamemode "+(mode===GameMode.creative?"creative":"survival")+" @s");return player.getGameMode()===mode;}catch{return false;}
+}
 function attemptJudgment(players,state,now){
  if(!CONFIG.allowPlayerDefeat||getLivingWorldSettings().evilLevel!=="pure_evil"||now-lastJudgmentAt<1200000||Math.random()>0.08)return false;
  const eligible=players.filter(p=>{try{return p.isValid&&[GameMode.survival,GameMode.adventure].includes(p.getGameMode());}catch{return false;}});
@@ -70,7 +74,7 @@ function attemptCreativeIntrusion(players,state,now){
  if(!creativePlayers.length||Math.random()>tuning.intrusionChance)return false;
  const target=pick(creativePlayers);
  try{
-  target.setGameMode(GameMode.survival);
+  if(!changePlayerMode(target,GameMode.survival))return false;
   state.lastModeShiftAt=now;state.lastEventAt=now;state.mood="hostile";
   state.events=state.events||[];
   state.events.push({id:"creative_intrusion",text:"The World briefly took Creative mode from "+target.name+".",at:now});
@@ -83,7 +87,7 @@ function attemptCreativeIntrusion(players,state,now){
   recordDecision("The World briefly changed "+target.name+" from Creative to Survival.","creative_intrusion");
   if(getLivingWorldSettings().returnCreative){
    system.runTimeout(()=>{
-    try{if(target.isValid&&target.getGameMode()===GameMode.survival){target.setGameMode(GameMode.creative);target.sendMessage("§5[THE WORLD] §fThere. Your little freedom is returned. For now.");}}catch{}
+    try{if(target.isValid&&target.getGameMode()===GameMode.survival){if(changePlayerMode(target,GameMode.creative))target.sendMessage("§5[THE WORLD] §fThere. Your little freedom is returned. For now.");}}catch{}
    },CONFIG.creativeIntrusionDurationTicks??6000);
   }else target.sendMessage("§4[THE WORLD] §fI will not return Creative automatically. You can change your mode yourself.");
   return true;

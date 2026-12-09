@@ -6,21 +6,21 @@
   "header": {
     "name": "Living World",
     "description": "Locally generated world intelligence with configurable horror intensity",
-    "uuid": "3e8a1d74-6c29-4f50-b2a7-91d5e3c84610",
+    "uuid": "9f21b6c4-8a37-4d50-b1e6-72c3a9f84510",
     "version": "1.0.27",
     "min_engine_version": "1.21.130"
   },
   "modules": [
     {
       "type": "data",
-      "uuid": "a5c2f9e1-7d34-48b6-9e20-63f1a8d75294",
+      "uuid": "2c7d4e91-b635-48af-9d20-51e8c3a764bf",
       "version": "1.0.27"
     },
     {
       "type": "script",
       "language": "javascript",
       "entry": "scripts/main.js",
-      "uuid": "7b4e0c93-2a61-45d8-bf17-54e9c3a6802d",
+      "uuid": "6a0f3d82-1c59-47e4-a8b2-93d6f1c507e9",
       "version": "1.0.27"
     }
   ],

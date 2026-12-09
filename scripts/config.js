@@ -14,7 +14,7 @@ export const CONFIG={
   enableMischief:false,
   enableCreativeIntrusions:true,
   creativeIntrusionChance:0.06,
-  creativeIntrusionCooldownMs:1200000,
+  creativeIntrusionCooldownMs:600000,
   creativeIntrusionDurationTicks:6000,
   mischiefCooldownMs:1800000,
   autonomousSpeechCooldownMs:60000,
